@@ -40,13 +40,11 @@ A collection of computer vision laboratories, research paper implementations, an
 
 
 
-\- \[Lab Notebooks](Lab-07-Research-Papers/Notebooks)
+\- \[Lab Implementations](Lab-07/Implementations)
 
-\- \[MobileNetV2 Reproduction Project](Lab-07-Research-Papers/MobileNetV2)
+\- \[Research Paper Summaries](Lab-07/Research-Paper-Summaries)
 
-\- \[Research Paper Summaries](Research-Paper-Summaries)
-
-
+\- \[MobileNetV2 Project](Lab-07/MobileNetV2)
 
 \## Tools and Technologies
 
@@ -81,6 +79,4 @@ To understand computer vision architectures, reproduce research experiments, and
 
 
 The laboratory exercises are based on the Intelligent Vision Systems course materials provided by Dr. Muhammad Kazim, University of Lahore.
-
-
 
