@@ -2,7 +2,9 @@
 
 
 
-A collection of computer vision laboratories, research paper implementations, and practical experiments developed during the BS Robotics and Artificial Intelligence program at the University of Lahore.
+Computer vision research paper implementations,
+
+laboratory exercises, and research projects.
 
 
 
@@ -10,67 +12,25 @@ A collection of computer vision laboratories, research paper implementations, an
 
 
 
-\## Research Paper Implementations
-
-
-
-| Lab | Topic |
-
-|---|---|
-
-| 7A | PyTorch Fundamentals |
-
-| 7B | Attention Mechanism |
-
-| 7C | Transformer |
-
-| 7D | U-Net |
-
-| 7E | ResNet |
-
-| 7F | Vision Transformer |
-
-| 7G | Paper Bug Hunt |
-
-| 7H | MobileNetV2 |
-
-
-
 \## Repository Structure
 
 
 
-\- \[Lab Implementations](Lab-07/Implementations)
+\- \[Research Paper Implementations](Paper-Implementations)
 
-\- \[Research Paper Summaries](Lab-07/Research-Paper-Summaries)
+\- \[Research Paper Summaries](Research-Paper-Summaries)
 
-\- \[MobileNetV2 Project](Lab-07/MobileNetV2)
-
-\## Tools and Technologies
+\- \[MobileNetV2 Research Project](Lab-7H-MobileNetV2)
 
 
 
-\- Python
-
-\- PyTorch
-
-\- Torchvision
-
-\- NumPy
-
-\- Matplotlib
-
-\- OpenCV
-
-\- Google Colab
+\## Technologies
 
 
 
-\## Objective
+Python, PyTorch, Torchvision, OpenCV,
 
-
-
-To understand computer vision architectures, reproduce research experiments, and develop practical skills in deep learning and research methodology.
+NumPy, Matplotlib and Google Colab.
 
 
 
@@ -78,5 +38,7 @@ To understand computer vision architectures, reproduce research experiments, and
 
 
 
-The laboratory exercises are based on the Intelligent Vision Systems course materials provided by Dr. Muhammad Kazim, University of Lahore.
+Based on the Intelligent Vision Systems course
+
+materials at the University of Lahore.
 
