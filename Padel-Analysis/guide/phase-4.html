@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 4: Advanced stats – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="phase-4.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Phase 4</p>
+
+      <p class="eyebrow">Phase 4 · 7 steps</p>
+      <h1>Advanced stats</h1>
+      <p class="lead">The ball. Find a 7-pixel ball in a TV picture, follow its path, hear every racket hit, tell who hit it, and know when each rally starts and ends. Then put the player stats and the ball stats together on one live screen.</p>
+      <ul class="chips">
+        <li><b>Folder</b> phase_4</li>
+        <li><b>Helpers</b> utils/ball_track.py, utils/sounds.py, utils/hits.py, utils/rally.py, utils/broadcast.py</li>
+        <li><b>Our model</b> models/ball_yolo11n.pt</li>
+        <li><b>Results</b> results/full_match_stats.json, results/demo_broadcast.mp4</li>
+      </ul>
+
+      <div class="step-cards">
+        <a class="box step-card" href="p4-1-train-ball-model.html">
+          <img src="images/p4s1_training.png" width="1430" height="462" alt="Training curves of our ball model.">
+          <div class="body">
+            <div class="n">Step 1</div>
+            <div class="t">Train a ball model</div>
+            <dl><dt>You add</dt><dd>yolo11n trained on 12,902 padel ball images</dd><dt>You get</dt><dd>mAP50 0.685, precision 75%, recall 70%</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p4-2-ball-yolo.html">
+          <img src="images/p4s2_ball_yolo.jpg" width="1280" height="720" alt="Our ball model drawing a box around the ball.">
+          <div class="body">
+            <div class="n">Step 2</div>
+            <div class="t">Our ball model</div>
+            <dl><dt>You add</dt><dd>The new model on the video, at 1280</dd><dt>You get</dt><dd>The ball live, about 12 ms a frame</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p4-3-ball-path.html">
+          <img src="images/p4s3_ball_path.jpg" width="1280" height="720" alt="The ball's path drawn as a yellow trail.">
+          <div class="body">
+            <div class="n">Step 3</div>
+            <div class="t">Ball path</div>
+            <dl><dt>You add</dt><dd>A Kalman filter that fills short gaps, only once confirmed</dd><dt>You get</dt><dd>One clean path; 14% more frames with a ball</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p4-4-hit-detection.html">
+          <img src="images/p4s4_hits.jpg" width="1280" height="720" alt="The ball turning red just after a hit, with hit counts under each player.">
+          <div class="body">
+            <div class="n">Step 4</div>
+            <div class="t">Hit detection</div>
+            <dl><dt>You add</dt><dd>The sound of a racket, the ball at a player, teams taking turns</dd><dt>You get</dt><dd>Hits per player; 19 of 20 right on a checked rally</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p4-5-rally-start-end.html">
+          <img src="images/p4s5_rally.jpg" width="1280" height="720" alt="A green RALLY banner with the shot count and the time.">
+          <div class="body">
+            <div class="n">Step 5</div>
+            <div class="t">Rally start and end</div>
+            <dl><dt>You add</dt><dd>The serve starts a rally; no hit and no ball ends it</dd><dt>You get</dt><dd>36 of 41 points exact, without using the camera cuts</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p4-6-full-dashboard.html">
+          <img src="images/p4s6_dashboard.jpg" width="1920" height="1080" alt="The Phase 3 dashboard with hits per player and a rally line added.">
+          <div class="body">
+            <div class="n">Step 6</div>
+            <div class="t">Full dashboard</div>
+            <dl><dt>You add</dt><dd>Hits and rallies on the Phase 3 dashboard, and speed fixes</dd><dt>You get</dt><dd>Every stat on one screen at about 27 fps</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p4-7-broadcast-view.html">
+          <img src="images/p4s7_broadcast.jpg" width="1920" height="1080" alt="The broadcast view with team panels, player cards, the video and match statistics.">
+          <div class="body">
+            <div class="n">Step 7</div>
+            <div class="t">Broadcast view</div>
+            <dl><dt>You add</dt><dd>A TV-style layout with player cards and a demo recorder</dd><dt>You get</dt><dd>A screen and a 2.6 minute demo video with sound</dd></dl>
+          </div>
+        </a>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Where Phase 4 ends</span>
+          <p class="headline">Every player and ball stat, live, on one screen.</p>
+          <p class="fix">Winners and errors were tried and left out: the ball is fastest and least seen at the very end of a point, so the answer was right too rarely (1 right, 4 wrong, 9 unknown on 14 checked points). Reading the scoreboard would work, but only for one broadcast.</p>
+        </div>
+        <figure>
+          <img src="images/p4s7_broadcast.jpg" width="1920" height="1080" alt="The finished broadcast view.">
+          <figcaption>The finished screen.</figcaption>
+        </figure>
+      </div>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

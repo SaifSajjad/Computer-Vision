@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full dashboard – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p4-6-full-dashboard.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-4.html">Phase 4</a><span class="sep">›</span>Step 6</p>
+
+      <p class="eyebrow">Phase 4 · Step 6 of 7</p>
+      <h1>Full dashboard</h1>
+      <p class="lead">Player stats from Phase 3 and ball stats from Phase 4 on one screen: the Phase 3 dashboard with each player's hits and a line of rally stats added. Then make it fast enough to keep up with the video.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_4/06_full_dashboard.py</li>
+        <li><b>Helper</b> utils/dashboard.py (hits, rally_line added)</li>
+        <li><b>Tracker</b> utils/botsort_fixed_camera.yaml</li>
+        <li><b>Out</b> results/full_match_stats.json</li>
+      </ul>
+
+      <a href="images/p4s6_dashboard.jpg"><img class="shot" src="images/p4s6_dashboard.jpg" width="1920" height="1080" alt="The dashboard: video with the ball trail at the top left; on the right, team blocks with a hits column for every player; under the title a line with fps, the rally now and rally stats; heatmaps along the bottom."></a>
+      <p class="caption">New next to Phase 3: a <b>hits</b> column per player, the ball trail on the video, and the line under the title: fps, rally now, rallies, average and longest rally.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>~27 fps</b><span>without the window, faster than the video's 25</span></div>
+        <div class="box tile"><b>12 → 1 ms</b><span>to start each dashboard picture</span></div>
+        <div class="box tile"><b>21 → 14 ms</b><span>per frame for the player finder</span></div>
+        <div class="box tile"><b>1 / s</b><span>heatmap redraws instead of 25</span></div>
+      </div>
+
+      <h2 class="section">Counting on the frame you see</h2>
+      <p class="hint">Hits are known about 0.8 s after they happen (the ball path and the sound need a moment). The Phase 3 stats are therefore counted when a frame is shown, not when it is read, so every number matches the picture.</p>
+
+      <h2 class="section">Where the time went, and the fixes</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>Before</th><th>Fix</th></tr></thead>
+          <tbody>
+            <tr><td>Making the empty 1920 × 1080 picture</td><td>12 ms a frame</td><td>Made once, copied each frame (1 ms)</td></tr>
+            <tr><td>Drawing 4 heatmaps</td><td>every frame</td><td>Once a second; they change slowly</td></tr>
+            <tr><td>Player tracker (BoT-SORT)</td><td>21.3 ms a frame</td><td>No camera motion compensation: 14.3 ms. The main camera does not move; same names on 14,208 of 14,210 court frames</td></tr>
+            <tr><td>Resizing the video to its own size</td><td>every frame</td><td>Skipped</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Measured, not guessed: a profiler run over 800 frames showed the dashboard itself took more time than both YOLO models together. Half precision and a smaller image did not help: each model only takes about 12 ms.</p>
+
+      <div class="walk">
+        <pre><code>BLANK = np.full((1080, 1920, 3), BACKGROUND, np.uint8)   <span class="c"># made once</span>
+...
+canvas = BLANK.copy()</code></pre>
+        <div class="note"><b>The empty picture</b><code>np.full</code> with a colour is slow on a big picture. Make it once and copy it.</div>
+
+        <pre><code>gmc_method: none   <span class="c"># utils/botsort_fixed_camera.yaml</span></code></pre>
+        <div class="note"><b>The tracker</b>BoT-SORT compensates for camera movement with optical flow on every frame. A fixed camera does not need it.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_4\06_full_dashboard.py</code></pre>
+      <p class="caption">At the end of each match the player stats plus hits, rallies and shots per rally go to <code>results/full_match_stats.json</code>.</p>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Everything is there, but it looks like an engineering screen.</p>
+          <p class="fix">Next: a broadcast-style layout, with a card per player, team colours, and a demo video with sound.</p>
+        </div>
+        <figure>
+          <img src="images/p4s6_dashboard.jpg" width="1920" height="1080" alt="The full dashboard.">
+          <figcaption>All the numbers, plainly drawn.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p4-7-broadcast-view.html">
+        <div><small>Next step</small><b>Broadcast view</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+[
+  {
+    "match": 1,
+    "players": {
+      "P1": {
+        "team": "A",
+        "hits": 4,
+        "distance_m": 26,
+        "top_speed_m_s": 4.3,
+        "at_net": 0.1,
+        "too_close": 0.0,
+        "ideal": 0.08,
+        "back": 0.92
+      },
+      "P2": {
+        "team": "A",
+        "hits": 1,
+        "distance_m": 17,
+        "top_speed_m_s": 2.8,
+        "at_net": 0.54,
+        "too_close": 0.0,
+        "ideal": 0.5,
+        "back": 0.5
+      },
+      "P3": {
+        "team": "B",
+        "hits": 3,
+        "distance_m": 21,
+        "top_speed_m_s": 4.0,
+        "at_net": 0.87,
+        "too_close": 0.0,
+        "ideal": 0.8,
+        "back": 0.2
+      },
+      "P4": {
+        "team": "B",
+        "hits": 2,
+        "distance_m": 16,
+        "top_speed_m_s": 3.4,
+        "at_net": 0.88,
+        "too_close": 0.0,
+        "ideal": 0.86,
+        "back": 0.14
+      }
+    },
+    "teams": {
+      "A": {
+        "attacking": 0.08,
+        "defending": 0.5,
+        "split": 0.42,
+        "rope_average_gap_m": 4.6,
+        "rope_good": 1.0,
+        "moving_together": 0.0
+      },
+      "B": {
+        "attacking": 0.65,
+        "defending": 0.0,
+        "split": 0.35,
+        "rope_average_gap_m": 3.5,
+        "rope_good": 0.96,
+        "moving_together": 0.61
+      }
+    },
+    "rallies": {
+      "count": 0,
+      "average_shots": 0,
+      "longest_shots": 0,
+      "shots_per_rally": []
+    },
+    "hits_ball_hidden": 0
+  }
+]

@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People detection – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-1-people-detection.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 1</p>
+
+      <p class="eyebrow">Phase 1 · Step 1 of 6</p>
+      <h1>People detection</h1>
+      <p class="lead">Run YOLO on every frame of the broadcast and draw a box around every person it finds.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/01_people_detection.py</li>
+        <li><b>Video</b> videos/highlights_720.mp4</li>
+        <li><b>Model</b> models/yolo11n.pt</li>
+        <li><b>New</b> classes=[0], conf=0.3, imgsz=1280, device=0</li>
+      </ul>
+
+      <a href="images/p1s1_people.jpg"><img class="shot" src="images/p1s1_people.jpg" width="1280" height="720" alt="The main court camera at 13 minutes 58 seconds. Green boxes around the four players and around six other people: spectators, a ball kid and staff around the glass. The count reads people: 10."></a>
+      <p class="caption">13:58 in the video. Ten boxes, and only four of them are players.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>10</b><span>people found on this frame</span></div>
+        <div class="box tile hot"><b>4</b><span>of them are players</span></div>
+        <div class="box tile"><b>15 ms</b><span>per frame on the GPU</span></div>
+        <div class="box tile"><b>1280</b><span>image size YOLO works at</span></div>
+      </div>
+
+      <h2 class="section">Four settings on the YOLO call</h2>
+      <p class="hint">Each one is a constant at the top of the script, so it is easy to find and change.</p>
+      <div class="cards2">
+        <div class="box switch">
+          <div class="code-big">classes=[0]</div>
+          <div class="what">People only</div>
+          <p class="why">YOLO knows 80 kinds of object. Person is number 0. Rackets, chairs and the ball are left out.</p>
+        </div>
+        <div class="box switch">
+          <div class="code-big">conf=0.3</div>
+          <div class="what">Only boxes it is fairly sure about</div>
+          <p class="why">Every box comes with a score from 0 to 1. Anything under 0.3 is dropped.</p>
+        </div>
+        <div class="box switch">
+          <div class="code-big">imgsz=1280</div>
+          <div class="what">Look at a bigger picture</div>
+          <p class="why">YOLO shrinks every frame to this size before it looks. The default is 640. The far players are small, and at 640 they are often missed.</p>
+        </div>
+        <div class="box switch">
+          <div class="code-big">device=0</div>
+          <div class="what">Run on the graphics card</div>
+          <p class="why">0 is the first NVIDIA GPU. Without a GPU, remove it and YOLO runs on the processor, much more slowly.</p>
+        </div>
+      </div>
+
+      <h2 class="section">Which model, and which image size?</h2>
+      <p class="hint">We tried three YOLO11 models at two image sizes on 189 main-camera frames spread over the whole video. To count only players we used the court filter from step 3, then checked how often the answer was exactly 4.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Model</th><th>Image size</th><th class="num">Exactly 4 players</th><th class="num">Too few</th><th class="num">Too many</th><th class="num">Time per frame</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">yolo11n</td><td>640</td><td class="num">78%</td><td class="num">13%</td><td class="num">10%</td><td class="num">13 ms</td></tr>
+            <tr class="chosen"><td class="mono">yolo11n</td><td>1280</td><td class="num">87%</td><td class="num">10%</td><td class="num">3%</td><td class="num">15 ms</td></tr>
+            <tr><td class="mono">yolo11s</td><td>640</td><td class="num">87%</td><td class="num">7%</td><td class="num">6%</td><td class="num">13 ms</td></tr>
+            <tr><td class="mono">yolo11s</td><td>1280</td><td class="num">85%</td><td class="num">11%</td><td class="num">5%</td><td class="num">29 ms</td></tr>
+            <tr><td class="mono">yolo11m</td><td>640</td><td class="num">88%</td><td class="num">10%</td><td class="num">2%</td><td class="num">23 ms</td></tr>
+            <tr><td class="mono">yolo11m</td><td>1280</td><td class="num">86%</td><td class="num">12%</td><td class="num">3%</td><td class="num">74 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">RTX 2070 laptop GPU, 720p video. Time is YOLO only, without reading and drawing the frame.</p>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Picked</div><p class="what">yolo11n at 1280</p><p class="why">Level with the best (87% against 88%, two frames out of 189), one of the fewest extra people, and the smallest file: 5.6 MB.</p></div>
+        <div class="box switch"><div class="code-big">Size matters</div><p class="what">For the small model only</p><p class="why">Going from 640 to 1280 lifts yolo11n from 78% to 87%. The bigger models already find the far players at 640, so 1280 does not help them.</p></div>
+        <div class="box switch"><div class="code-big">Not 100%</div><p class="what">Mostly not the model’s fault</p><p class="why">Between points players walk off the court, a near player steps out of the picture, a ball kid crouches inside the far corner, or two players overlap at the net.</p></div>
+      </div>
+
+      <h2 class="section">What the image size does</h2>
+      <p class="hint">The top half of the picture at 6:38, with yolo11n both times. Green boxes are players.</p>
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="big">640</span>
+          <img src="images/p1s1_size_640.jpg" width="1080" height="405" alt="The far half of the court at image size 640. Three of the four players have a box. The far player bending over at the net has none.">
+          <div class="result"><b>3 of 4</b> players found</div>
+          <span class="verdict off">Misses the player at the net</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">1280</span>
+          <img src="images/p1s1_size_1280.jpg" width="1080" height="405" alt="The same moment at image size 1280. All four players have a box, including the one bending over at the net.">
+          <div class="result"><b>4 of 4</b> players found</div>
+          <span class="verdict ok">Used here</span>
+        </div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code>VIDEO_PATH = <span class="s">"videos/highlights_720.mp4"</span>
+PERSON_CLASS_ID = 0
+CONFIDENCE = 0.3
+IMAGE_SIZE = 1280
+
+model = YOLO(<span class="s">"models/yolo11n.pt"</span>)</code></pre>
+        <div class="note"><b>1. Settings and the model</b>The model file is downloaded into <code>models</code> the first time.</div>
+
+        <pre><code>result = model(frame, classes=[PERSON_CLASS_ID],
+               conf=CONFIDENCE, imgsz=IMAGE_SIZE,
+               device=0, verbose=False)[0]</code></pre>
+        <div class="note"><b>2. Ask YOLO for people</b>One call per frame. <code>[0]</code> takes the result for our one picture.</div>
+
+        <pre><code><span class="k">for</span> box <span class="k">in</span> result.boxes:
+    x1, y1, x2, y2 = map(int, box.xyxy[0])
+    cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+
+cv2.putText(frame, f<span class="s">"people: {len(result.boxes)}"</span>, ...)</code></pre>
+        <div class="note"><b>3. Draw the boxes and the count</b><code>box.xyxy[0]</code> is the four corners of one box. <code>(0, 255, 0)</code> is green: OpenCV lists colours as blue, green, red.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\01_people_detection.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">4 / 4</b><div class="title">The players are found</div><span>Near and far, in almost every main-camera frame.</span></div>
+        <div class="box warn"><b class="big">6 more</b><div class="title">So is everybody else</div><span>Spectators, ball kids, umpire and staff behind the glass. YOLO cannot tell a player from a spectator.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">YOLO finds 10 people. Only 4 are playing.</p>
+          <p class="fix">To keep only the players, we first need to tell the program where the court is. Next step: mark the four corners of the court.</p>
+        </div>
+        <figure>
+          <img src="images/p1s1_problem.jpg" width="1280" height="720" alt="The same frame, darkened. The four players have green boxes and the six other people have red boxes, around the edges of the court.">
+          <figcaption>Green: players. Red: everyone else.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-2-court-points.html">
+        <div><small>Next step</small><b>Court points</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

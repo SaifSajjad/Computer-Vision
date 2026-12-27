@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Players only – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-3-players-only.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 1 · Step 3 of 6</p>
+      <h1>Players only</h1>
+      <p class="lead">A player stands on the court. Keep the people whose feet are inside the outline and ignore everyone else.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/03_players_only.py</li>
+        <li><b>Helper</b> utils/court.py</li>
+        <li><b>New</b> get_feet(), is_on_court()</li>
+        <li><b>New</b> cv2.pointPolygonTest</li>
+      </ul>
+
+      <a href="images/p1s3_players.jpg"><img class="shot" src="images/p1s3_players.jpg" width="1280" height="720" alt="The same frame as step 1. The four players have green boxes with a green dot at their feet. Six people around the court have red boxes. The panel reads players: 4, ignored: 6."></a>
+      <p class="caption">The same moment as step 1. Green: players. Red: ignored.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>10 → 4</b><span>people on this frame</span></div>
+        <div class="box tile hot"><b>87%</b><span>of main-camera frames give exactly 4</span></div>
+        <div class="box tile"><b>1</b><span>point tested per person: the feet</span></div>
+        <div class="box tile"><b>2</b><span>small functions in utils/court.py</span></div>
+      </div>
+
+      <h2 class="section">Which point of the box do we test?</h2>
+      <p class="hint">A box is a rectangle, the court is a four-sided shape. We have to pick what “inside the court” means. We tried three ways on the same 189 main-camera frames as step 1.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Test</th><th>A person is a player when…</th><th class="num">Exactly 4 players</th><th class="num">Too few</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>Box centre</td><td>the middle of the box is inside</td><td class="num">40%</td><td class="num">58%</td><td><span class="verdict off">Loses far players</span></td></tr>
+            <tr><td>Whole box</td><td>all four box corners are inside</td><td class="num">3%</td><td class="num">97%</td><td><span class="verdict off">Loses nearly everyone</span></td></tr>
+            <tr class="chosen"><td>Feet</td><td>the bottom centre of the box is inside</td><td class="num">87%</td><td class="num">10%</td><td><span class="verdict ok">Used here</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="evidence wide">
+        <img src="images/p1s3_centre_feet.jpg" width="1210" height="412" alt="Close-up of the two far players near the back wall. The yellow far edge of the court runs across their legs. Each box has a red centre dot above the line marked centre: out, and a green feet dot below it marked feet: in.">
+        <div><b class="big">The centre floats above the court</b><span>The camera looks down at the court, so a standing player rises up the picture from where their feet are. At the back wall the centre of the box is already outside the outline while the feet are inside. 12:16 in the video.</span></div>
+      </div>
+      <p class="caption">The whole-box test fails for the same reason, worse: the head of almost every player is above the floor in the picture, outside the outline.</p>
+
+      <h2 class="section">How “inside” is decided</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Feet</div><p class="what">The bottom centre of the box</p><p class="why">Halfway between left and right, at the bottom edge. That is where the person touches the floor.</p></div>
+        <div class="box switch"><div class="code-big">2. Test</div><p class="what">cv2.pointPolygonTest</p><p class="why">OpenCV checks whether a point is inside a shape. It answers positive inside, 0 on the edge, negative outside.</p></div>
+        <div class="box switch"><div class="code-big">3. Count</div><p class="what">Inside or on the edge = player</p><p class="why">Green box and a dot at the feet. Everyone else gets a red box and is not counted.</p></div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">Two small functions in <code>utils/court.py</code>, used in the step 1 loop.</p>
+      <div class="walk">
+        <pre><code><span class="k">def</span> get_feet(x1, y1, x2, y2):
+    <span class="k">return</span> ((x1 + x2) // 2, y2)</code></pre>
+        <div class="note"><b>1. get_feet()</b>The middle of the left and right edge, and the bottom edge. <code>//</code> divides and drops the fraction: pixels are whole numbers.</div>
+
+        <pre><code><span class="k">def</span> is_on_court(court, point):
+    outline = np.array(list(court.values()), np.int32)
+    <span class="k">return</span> cv2.pointPolygonTest(outline, point, False) &gt;= 0</code></pre>
+        <div class="note"><b>2. is_on_court()</b><code>False</code> asks only for in or out, not the distance. <code>&gt;= 0</code> counts the edge as inside.</div>
+
+        <pre><code>feet = get_feet(x1, y1, x2, y2)
+<span class="k">if</span> is_on_court(court, feet):
+    players += 1
+    color = PLAYER_COLOR
+<span class="k">else</span>:
+    color = IGNORED_COLOR</code></pre>
+        <div class="note"><b>3. In the loop</b>One test per box. The count on screen is now players, not people.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\03_players_only.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">4 players</b><div class="title">On the main camera</div><span>Spectators, ball kids and staff around the glass are red and not counted.</span></div>
+        <div class="box warn"><b class="big">50 jumps</b><div class="title">In one 34 second rally</div><span>Played frame by frame, the count flickers between 4 and 5 again and again, although nobody walks on or off.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">One player, two boxes. The count jumps to 5.</p>
+          <p class="fix">YOLO sometimes boxes a player twice: once whole, once just the lower body. Next we remove boxes that sit on top of another box.</p>
+        </div>
+        <figure>
+          <img src="images/p1s3_problem.jpg" width="1280" height="720" alt="The main camera at 0:40. Four players on court, but the far right player has two green boxes, one inside the other, and the panel reads players: 5.">
+          <figcaption>0:40. Four players, “players: 5”.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-4-remove-duplicates.html">
+        <div><small>Next step</small><b>Remove duplicates</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

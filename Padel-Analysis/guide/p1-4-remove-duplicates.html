@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Remove duplicates – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-4-remove-duplicates.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 4</p>
+
+      <p class="eyebrow">Phase 1 · Step 4 of 6</p>
+      <h1>Remove duplicates</h1>
+      <p class="lead">YOLO sometimes puts two boxes on one player. Keep the more confident box and drop any box that sits on top of it.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/04_remove_duplicates.py</li>
+        <li><b>Helper</b> utils/duplicates.py</li>
+        <li><b>New</b> overlap(), remove_duplicates()</li>
+        <li><b>Same as</b> the Restaurant course, phase 2 step 1</li>
+      </ul>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">0:40 · step 3</span>
+          <img src="images/p1s4_before.jpg" width="1280" height="720" alt="Step 3 at 0:40. The far right player has two green boxes, one inside the other, and the panel reads players: 5.">
+          <div class="result">Two boxes on the far right player: <b>players: 5</b></div>
+          <span class="verdict off">One too many</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">0:40 · with this step</span>
+          <img src="images/p1s4_after.jpg" width="1280" height="720" alt="This step at the same moment. The extra box on the far right player is magenta, meaning removed. The panel reads players: 4, duplicates removed: 1.">
+          <div class="result">The extra box is removed (magenta): <b>players: 4</b></div>
+          <span class="verdict ok">Fixed</span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="box tile"><b>378 → 68</b><span>times the count changes, over 6 rallies</span></div>
+        <div class="box tile hot"><b>5.6% → 0.2%</b><span>main-camera frames with too many players</span></div>
+        <div class="box tile"><b>86% → 90%</b><span>main-camera frames with exactly 4</span></div>
+        <div class="box tile"><b>0.7</b><span>how much overlap means “same player”</span></div>
+      </div>
+
+      <h2 class="section">The count, frame by frame</h2>
+      <p class="hint">One rally, 0:37 to 1:11, all 850 frames. Nobody walks on or off the court, so the right answer is 4 the whole time.</p>
+      <div class="box chart" id="rally-chart"></div>
+      <p class="caption">Step 3 changes its count 50 times in this rally, this step 8 times. Over six rallies (3,650 frames) it is 378 changes against 68.</p>
+
+      <h2 class="section">What a duplicate looks like</h2>
+      <div class="evidence">
+        <img src="images/p1s4_overlap.jpg" width="420" height="480" alt="Close-up of the far right player. A green box around the whole body, scored 0.45, and a magenta box around the lower body, scored 0.32, almost entirely inside it.">
+        <div><b class="big">0.91 of the small box is inside the big one</b><span>YOLO found the whole player (0.45) and, separately, the legs (0.32). The two boxes overlap far more than two different players normally do, so they are treated as one player and the more confident box is kept.</span></div>
+      </div>
+
+      <h2 class="section">How the overlap is measured, and why this way</h2>
+      <p class="hint">There are two common ways to say how much two boxes overlap. We tried both on all 567 main-camera seconds.</p>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">IoU</div><p class="what">Shared area ÷ area of both boxes together</p><p class="why">The usual measure in object detection. For our example: <b>0.66</b>. A small box inside a big one scores low, because the big box adds a lot of area that is not shared.</p></div>
+        <div class="box switch"><div class="code-big">Overlap of the smaller box</div><p class="what">Shared area ÷ area of the smaller box</p><p class="why">“How much of the small box is covered?” For our example: <b>0.91</b>. A box inside another box scores close to 1, whatever its size.</p></div>
+      </div>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Way</th><th>Same player when…</th><th class="num">Exactly 4 players</th><th class="num">Too many</th><th class="num">Too few</th></tr></thead>
+          <tbody>
+            <tr><td>Nothing removed</td><td>(step 3)</td><td class="num">85.9%</td><td class="num">5.6%</td><td class="num">8.5%</td></tr>
+            <tr><td>IoU</td><td>0.7 or more</td><td class="num">85.9%</td><td class="num">5.6%</td><td class="num">8.5%</td></tr>
+            <tr><td>IoU</td><td>0.5 or more</td><td class="num">88.7%</td><td class="num">1.6%</td><td class="num">9.7%</td></tr>
+            <tr><td>Overlap of the smaller box</td><td>0.5 or more</td><td class="num">89.8%</td><td class="num">0.2%</td><td class="num">10.1%</td></tr>
+            <tr class="chosen"><td>Overlap of the smaller box</td><td>0.7 or more</td><td class="num">89.8%</td><td class="num">0.2%</td><td class="num">10.1%</td></tr>
+            <tr><td>Overlap of the smaller box</td><td>0.9 or more</td><td class="num">89.9%</td><td class="num">0.2%</td><td class="num">9.9%</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Picked</div><p class="what">Overlap of the smaller box, 0.7</p><p class="why">The same function and setting as the Restaurant course. It removes nearly every extra box.</p></div>
+        <div class="box switch"><div class="code-big">Why not IoU?</div><p class="what">It misses half-body boxes</p><p class="why">At 0.7 IoU removes nothing at all here: our duplicates are small boxes inside big ones, and their IoU stays under 0.7.</p></div>
+        <div class="box switch"><div class="code-big">Why 0.7?</div><p class="what">Anything from 0.5 to 0.9 works</p><p class="why">The results hardly move across that range, so the setting does not need tuning. 0.9 is one frame better, too small a difference to matter.</p></div>
+      </div>
+
+      <h2 class="section">How remove_duplicates() decides</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Sort</div><p class="what">Most confident box first</p><p class="why">The box YOLO is surest about gets the first chance to be kept.</p></div>
+        <div class="box switch"><div class="code-big">2. Compare</div><p class="what">With every box already kept</p><p class="why">Work out the overlap with each one.</p></div>
+        <div class="box switch"><div class="code-big">3. Keep or drop</div><p class="what">Keep it only if it overlaps none of them</p><p class="why">Under 0.7 with every kept box: a different person, keep it. Otherwise: a duplicate, drop it.</p></div>
+      </div>
+
+      <h2 class="section">The code in four pieces</h2>
+      <p class="hint">The helper file is copied from the Restaurant course. The script adds one line to step 3.</p>
+      <div class="walk">
+        <pre><code>width = min(ax2, bx2) - max(ax1, bx1)
+height = min(ay2, by2) - max(ay1, by1)
+<span class="k">if</span> width &lt;= 0 <span class="k">or</span> height &lt;= 0:
+    <span class="k">return</span> 0</code></pre>
+        <div class="note"><b>1. overlap(): the shared rectangle</b>The shared part of two boxes is also a rectangle. If its width or height is not positive, the boxes do not touch.</div>
+
+        <pre><code>area_a = (ax2 - ax1) * (ay2 - ay1)
+area_b = (bx2 - bx1) * (by2 - by1)
+<span class="k">return</span> (width * height) / min(area_a, area_b)</code></pre>
+        <div class="note"><b>2. overlap(): share of the smaller box</b>Shared area divided by the smaller of the two areas: 0 for not at all, 1 for fully covered.</div>
+
+        <pre><code>order = sorted(range(len(corners)),
+               key=<span class="k">lambda</span> i: confidences[i], reverse=True)
+kept = []
+<span class="k">for</span> i <span class="k">in</span> order:
+    <span class="k">if</span> all(overlap(corners[i], corners[k]) &lt; MAX_OVERLAP
+           <span class="k">for</span> k <span class="k">in</span> kept):
+        kept.append(i)
+<span class="k">return</span> [boxes[i] <span class="k">for</span> i <span class="k">in</span> kept]</code></pre>
+        <div class="note"><b>3. remove_duplicates()</b>The three steps above. <code>all(...)</code> is true only when the box is under 0.7 with every box kept so far.</div>
+
+        <pre><code>people = remove_duplicates(result.boxes)
+...
+<span class="k">for</span> box <span class="k">in</span> people:
+    feet = get_feet(x1, y1, x2, y2)
+    <span class="k">if</span> is_on_court(court, feet): ...</code></pre>
+        <div class="note"><b>4. The script</b>Duplicates go first, then step 3’s feet test runs on what is left. We also tried it the other way round, feet first: the counts came out exactly the same.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\04_remove_duplicates.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">224 → 20</b><div class="title">Frames with too many players</div><span>Over 3,650 rally frames. Almost every extra box was a second box on a player.</span></div>
+        <div class="box warn"><b class="big">2 frames</b><div class="title">Clear cases where a real player is lost</div><span>Out of 567, checked by eye. When two players overlap, YOLO can draw one box around both, and the box of the one behind is then removed as a duplicate.</span></div>
+      </div>
+      <div class="box evidence">
+        <img src="images/p1s4_lost.jpg" width="640" height="400" alt="10:32. One green box stretches from a far player down to a near player bending at the net. The far player's own box, magenta, is removed, so only one of the two is counted.">
+        <div><b class="big">One box, two players</b><span>10:32. The green box covers the far player and the near player bending at the net. The far player’s own box is inside it, so it is removed. A rare case: the fault is YOLO’s merged box.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">The broadcast cuts to close-ups, and people still count as players there.</p>
+          <p class="fix">The court outline only fits the main camera. Next we check every frame: is this the main court view at all?</p>
+        </div>
+        <figure>
+          <img src="images/p1s4_problem.jpg" width="1280" height="720" alt="A close-up of players hugging at the net at 7:28. The yellow court outline is still drawn, now over the stands and the players, and three people inside it are counted: players: 3.">
+          <figcaption>7:28, a close-up. “players: 3”.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-5-court-view-check.html">
+        <div><small>Next step</small><b>Court view check</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

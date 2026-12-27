@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course at a glance – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="overview.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <section class="road">
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>At a glance</p>
+
+      <p class="eyebrow">Course at a glance</p>
+      <h1>Every step, its result, its problem</h1>
+      <p class="lead">Each step gives a result you can see. Each result has a problem. The next step fixes it.</p>
+
+      <div class="road-phase free">
+        <span class="number">Phase 1</span>
+        <a class="title" href="phase-1.html">Python basics</a>
+        <span class="tag">4 steps</span>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p1s1_detections.jpg" width="1280" height="720" alt="A frame covered in labelled boxes for people, chairs, tables and plants.">
+        <div class="body">
+          <span class="n">Step 1</span>
+          <a class="t" href="p1-1-yolo-basics.html">YOLO basics</a>
+          <p class="learn">Point a ready-made detector at the restaurant video.</p>
+          <p class="get"><b>Result</b>42 labelled boxes on one frame</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>The picture is too busy to use.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p1s2_people.jpg" width="1280" height="720" alt="The same frame with only five green boxes, one around each person.">
+        <div class="body">
+          <span class="n">Step 2</span>
+          <a class="t" href="p1-2-people-detection.html">People detection</a>
+          <p class="learn">Keep the people, drop the furniture, draw your own boxes.</p>
+          <p class="get"><b>Result</b>5 boxes, all of them people</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>We can see the people, but we have no number.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p1s3_count.jpg" width="1280" height="720" alt="The frame with five boxes and a panel reading People: 5.">
+        <div class="body">
+          <span class="n">Step 3</span>
+          <a class="t" href="p1-3-people-counting.html">People counting</a>
+          <p class="learn">Turn the boxes into one number on the video.</p>
+          <p class="get"><b>Result</b>A live count: “People: 5”</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>“7 people” does not say if the restaurant is busy.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p1s4_capacity.jpg" width="1280" height="720" alt="The frame with a panel reading 5 / 24 seats, 21% full, and a green bar.">
+        <div class="body">
+          <span class="n">Step 4</span>
+          <a class="t" href="p1-4-capacity-readout.html">Capacity readout</a>
+          <p class="learn">Compare the count with the number of seats.</p>
+          <p class="get"><b>Result</b>“5 / 24 seats, 21% full” and a bar</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>It counts everyone in the room, not guests at tables.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-phase paid">
+        <span class="number">Phase 2</span>
+        <a class="title" href="phase-2.html">Table logic in Python</a>
+        <span class="tag">7 steps</span>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s1_550.jpg" width="1280" height="720" alt="Four people with green boxes. A red line shows a second box on the seated man that was removed.">
+        <div class="body">
+          <span class="n">Step 1</span>
+          <a class="t" href="p2-1-remove-duplicates.html">Remove duplicates</a>
+          <p class="learn">Keep one box when YOLO puts two on one person.</p>
+          <p class="get"><b>Result</b>The right count at 9 of 9 moments</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>A correct count of the room still says nothing about the tables.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s2_1250.jpg" width="1280" height="720" alt="Six table tops tinted green or red. The two with guests are red.">
+        <div class="body">
+          <span class="n">Step 2</span>
+          <a class="t" href="p2-2-table-occupancy.html">Table occupancy</a>
+          <p class="learn">Mark each table once, colour it red when someone is there.</p>
+          <p class="get"><b>Result</b>Red tables and green tables</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>Anyone near a table turns it red, even for a moment.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s3_1250.jpg" width="1280" height="720" alt="Two red tables with guests and four green ones.">
+        <div class="body">
+          <span class="n">Step 3</span>
+          <a class="t" href="p2-3-occupancy-timer.html">Occupancy timer</a>
+          <p class="learn">Make a table wait 3 seconds before it turns red.</p>
+          <p class="get"><b>Result</b>30 colour changes become 4</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>A waiter who stays long enough still looks like a guest.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s4_300.jpg" width="1280" height="720" alt="A staff member stands at Table 1 and the table stays green.">
+        <div class="body">
+          <span class="n">Step 4</span>
+          <a class="t" href="p2-4-standing-filter.html">Standing filter</a>
+          <p class="learn">Use a pose model to find who is standing, and ignore them.</p>
+          <p class="get"><b>Result</b>Waiters no longer occupy tables</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>Red or green is not enough. How many guests are at each table?</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s5_1250.jpg" width="1280" height="720" alt="A big 4 on the group's table and a 2 on the couple's table.">
+        <div class="body">
+          <span class="n">Step 5</span>
+          <a class="t" href="p2-5-people-per-table.html">People per table</a>
+          <p class="learn">Count the sitting people inside each table’s area.</p>
+          <p class="get"><b>Result</b>A guest count on every occupied table</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>Four people are sitting there. The table says 3.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s6_1250.jpg" width="1280" height="720" alt="The same picture: 4 on one table and 2 on the other.">
+        <div class="body">
+          <span class="n">Step 6</span>
+          <a class="t" href="p2-6-locked-count.html">Locked count</a>
+          <p class="learn">Make the count easy to raise and hard to lower.</p>
+          <p class="get"><b>Result</b>4 stays 4, even when a guest is missed</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>We know who is at each table, but not for how long.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p2s7_1290.jpg" width="1280" height="720" alt="Each red table shows its guest count and a timer: 4 and 0:08, 2 and 0:29.">
+        <div class="body">
+          <span class="n">Step 7</span>
+          <a class="t" href="p2-7-table-timer.html">Table timer</a>
+          <p class="learn">Remember when each visit started.</p>
+          <p class="get"><b>Result</b>A live timer on every table</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>It lives in one window on one computer, and forgets everything when it closes.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-phase paid">
+        <span class="number">Phase 3</span>
+        <a class="title" href="phase-3.html">Browser dashboard</a>
+        <span class="tag">4 steps</span>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p3s1_page.jpg" width="1280" height="720" alt="A web page with the restaurant video in the middle. Free tables are green and the occupied one is red.">
+        <div class="body">
+          <span class="n">Step 1</span>
+          <a class="t" href="p3-1-video-in-browser.html">Video in browser</a>
+          <p class="learn">Run Phase 2 as a small web server.</p>
+          <p class="get"><b>Result</b>The video in a browser tab, on any device on the Wi-Fi</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>The page shows a picture. It does not know a single number.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p3s2_page.jpg" width="1280" height="720" alt="The video on the left, four number cards and a drawn floor plan on the right.">
+        <div class="body">
+          <span class="n">Step 2</span>
+          <a class="t" href="p3-2-live-numbers.html">Live numbers</a>
+          <p class="learn">Send the numbers next to the video.</p>
+          <p class="get"><b>Result</b>Stat cards and a live floor plan</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>Nothing is remembered. How busy was lunch? It cannot say.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p3s3_history.jpg" width="1280" height="720" alt="A History page with two graphs, a table of visits per table and a list of recent visits.">
+        <div class="body">
+          <span class="n">Step 3</span>
+          <a class="t" href="p3-3-database.html">Database</a>
+          <p class="learn">Write every finished visit into a database.</p>
+          <p class="get"><b>Result</b>A History page that survives a restart</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-problem"><span class="kicker">Problem</span>To change a waiting time you still have to edit the code and restart.</div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="box road-card">
+        <img src="images/p3s4_floor.jpg" width="1280" height="720" alt="The finished dashboard with four pages in the top bar: Live Floor, Analytics, History and Settings.">
+        <div class="body">
+          <span class="n">Step 4</span>
+          <a class="t" href="p3-4-full-dashboard.html">Full dashboard</a>
+          <p class="learn">Put everything in one app, with settings you can change while it runs.</p>
+          <p class="get"><b>Result</b>Four pages: Live Floor, Analytics, History, Settings</p>
+        </div>
+      </div>
+      <div class="road-arrow" aria-hidden="true">↓</div>
+      <div class="road-done"><span class="kicker">Finished</span>A live dashboard that knows which tables are taken, by how many guests, and for how long.</div>
+    </section>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

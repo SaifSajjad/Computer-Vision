@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People per table – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-5-people-per-table.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 5</p>
+
+      <p class="eyebrow">Phase 2 · Step 5 of 7</p>
+      <h1>People per table</h1>
+      <p class="lead">Count the sitting people inside each table’s area and write the number on the table.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_2/05_people_per_table.py</li>
+        <li><b>Models</b> yolo11s.pt + yolo11s-pose.pt</li>
+        <li><b>New</b> SEATS_PER_TABLE = 4</li>
+      </ul>
+
+      <a href="images/p2s5_1250.jpg"><img class="shot" src="images/p2s5_1250.jpg" width="1280" height="720" alt="The group's table is red with a big 4 on it and the couple's table is red with a 2. The panel reads Occupied: 2 / 6 tables, Guests: 6 / 24 seats."></a>
+      <p class="caption">42 seconds in. One number per occupied table, and the total against the seats.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>6 of 6</b><span>guests counted</span></div>
+        <div class="box tile"><b>2</b><span>models on every frame</span></div>
+        <div class="box tile"><b>24</b><span>seats: 6 tables of 4</span></div>
+        <div class="box tile"><b>28</b><span>times the group’s number changes in 9 seconds</span></div>
+      </div>
+
+      <h2 class="section">Two models, two jobs</h2>
+      <p class="hint">The pose model alone misses guests who are small or half hidden. So it stops counting.</p>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">yolo11s.pt</div><p class="what">Finds and counts people</p><p class="why">A detection model is better at finding everyone, so the count comes from here.</p></div>
+        <div class="box switch"><div class="code-big">yolo11s-pose.pt</div><p class="what">Says who is standing</p><p class="why">Standing people are easy to see, so a small pose model is enough for this.</p></div>
+      </div>
+
+      <div class="box counts" role="img" aria-label="Frames with the right guest count: pose model alone 90.2 percent, detection and pose together 99.8 percent.">
+        <span>Pose model alone</span><div class="track"><div class="fill" style="width:90.2%"></div></div><span class="value">90.2%</span>
+        <span><b>Detection + pose</b></span><div class="track"><div class="fill people" style="width:99.8%"></div></div><span class="value"><b>99.8%</b></span>
+      </div>
+
+      <p class="caption">Frames with the right guest count, on the full 149 second video with the large models.</p>
+
+      <h2 class="section">The order matters</h2>
+      <p class="hint">A waiter leaning over a table has a box that covers a guest’s box. Remove duplicates first and the guest is thrown away with the waiter.</p>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1</div><p class="what">Remove standing people</p><p class="why">The waiter’s box goes.</p></div>
+        <div class="box switch"><div class="code-big">2</div><p class="what">Remove duplicates</p><p class="why">Only sitting people are compared with each other.</p></div>
+        <div class="box switch"><div class="code-big">3</div><p class="what">Count per table</p><p class="why">Centres inside each table’s area.</p></div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">Only what changed from step 4.</p>
+
+      <div class="walk">
+        <pre><code>model = YOLO("models/yolo11s.pt")
+pose_model = YOLO("models/yolo11s-pose.pt")
+
+result = model(frame, classes=[PERSON_CLASS_ID], conf=CONFIDENCE, verbose=False)[0]
+pose_result = pose_model(frame, conf=POSE_CONFIDENCE, verbose=False)[0]</code></pre>
+        <div class="note"><b>1. Two models</b>Both look at the same frame. <code>CONFIDENCE</code> is 0.2, low on purpose, so half hidden guests are still found.</div>
+
+        <pre><code>people = remove_standing(result.boxes, pose_result)
+people = remove_duplicates(people)</code></pre>
+        <div class="note"><b>2. Standing first</b>The boxes come from the detection model. The pose result only says which of them to drop.</div>
+
+        <pre><code>count = people_at_table(points, centers)</code></pre>
+        <div class="note"><b>3. Keep the number</b>The same helper as in step 2. There we only asked if it was more than 0. Now we keep the count itself.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\05_people_per_table.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">6 / 24</b><div class="title">Right when everyone is seen</div><span>Two at the couple’s table, four at the group’s table, and no staff in the count.</span></div>
+        <div class="box warn"><b class="big">28 times</b><div class="title">The group’s number flickers</div><span>In the last 9 seconds it jumps between 4 and 3. About one frame in five shows 3.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Four people are sitting there. The table says 3.</p>
+          <p class="fix">YOLO misses a guest for a moment and the number drops with it. Next we make the count steady.</p>
+        </div>
+        <figure>
+          <img src="images/p2s5_drop.jpg" width="1280" height="720" alt="Four guests sit at the round table but the number on it is 3, and the panel reads Guests: 5 / 24 seats.">
+          <figcaption>Four guests, “3” on the table. A moment later it says 4 again.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-6-locked-count.html">
+        <div><small>Next step</small><b>Locked count</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

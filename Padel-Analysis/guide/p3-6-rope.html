@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The rope – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-6-rope.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 6</p>
+
+      <p class="eyebrow">Phase 3 · Step 6 of 7</p>
+      <h1>The rope</h1>
+      <p class="lead">Coaches picture an imaginary rope between two teammates at the net: when one moves sideways, the other follows, and the gap between them stays the same. While a team attacks, measure that sideways gap, colour it, and count how often the two move together.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_3/06_rope.py</li>
+        <li><b>Helpers</b> utils/stats.py, utils/top_down.py</li>
+        <li><b>New</b> Rope, rope_state(), minimap_point()</li>
+        <li><b>Settings</b> ROPE_MIN 3.5 m, ROPE_MAX 6.5 m</li>
+      </ul>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">Rope good</span>
+          <img src="images/p3s6_good.jpg" width="1280" height="720" alt="Match 2. Team B attacks at the near end. A green line joins the two players' feet, labelled 4.6 m good, and the same green line joins their dots on the mini map.">
+          <div class="result">Team B, <b>4.6 m</b> apart: green</div>
+          <span class="verdict ok">Good</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">Rope slack</span>
+          <img src="images/p3s6_slack.jpg" width="1280" height="720" alt="Match 2. Team B attacks at the far end. A red line joins the two players, labelled 2.9 m slack: they stand close together and leave the sides open.">
+          <div class="result">Team B, <b>2.9 m</b> apart: red, the sides are open</div>
+          <span class="verdict off">Slack</span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>3.5–6.5 m</b><span>sideways gap that counts as a good rope</span></div>
+        <div class="box tile"><b>3.2 m</b><span>typical gap of these pros while attacking</span></div>
+        <div class="box tile"><b>16–61%</b><span>of attacking time with the rope good, per team</span></div>
+        <div class="box tile"><b>34–59%</b><span>of sideways moves made together</span></div>
+      </div>
+
+      <h2 class="section">What is measured</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Only attacking</div><p class="what">Both players in the ideal region or closer</p><p class="why">The rope is a rule for the net. When defending, players spread out to cover the walls, so those frames are left out.</p></div>
+        <div class="box switch"><div class="code-big">The gap</div><p class="what">Sideways only</p><p class="why">The difference in x (across the court) between the two players, in metres, smoothed like the distance in step 1. One player a little further forward does not change it.</p></div>
+        <div class="box switch"><div class="code-big">Together</div><p class="what">Every half second</p><p class="why">If either player moved at least 0.3 m sideways, it counts as a move. It was made together if both went the same way and the gap changed by less than 0.5 m.</p></div>
+      </div>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Slack</div><p class="what">Closer than 3.5 m</p><p class="why">Both players near the middle: a ball down the side is out of reach. Red.</p></div>
+        <div class="box switch"><div class="code-big">Good</div><p class="what">3.5 to 6.5 m</p><p class="why">Each player covers their half and the middle is shared. Green.</p></div>
+        <div class="box switch"><div class="code-big">Stretched</div><p class="what">More than 6.5 m</p><p class="why">Both near the side walls: a hole in the middle. Red.</p></div>
+      </div>
+
+      <h2 class="section">What the pros actually do</h2>
+      <p class="hint">The gap over all 8,280 attacking frames of the video.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th></th><th class="num">Share of attacking time</th></tr></thead>
+          <tbody>
+            <tr><td>Slack: closer than 3.5 m</td><td class="num">66%</td></tr>
+            <tr><td>Good: 3.5 to 6.5 m</td><td class="num">33%</td></tr>
+            <tr><td>Stretched: more than 6.5 m</td><td class="num">1%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Typical gap 3.2 m; 80% of the time it is between 2.2 and 4.3 m. These pros stand closer together at the net than the 3.5 m limit, so with this setting most of their attacking time shows red. If you want the green range to match how these players actually stand, lower <code>ROPE_MIN</code> at the top of <code>utils/stats.py</code>, for example to 2.5 m.</p>
+
+      <h2 class="section">Per match</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th>Team</th><th class="num">Average gap</th><th class="num">Good</th><th class="num">Slack</th><th class="num">Stretched</th><th class="num">Moving together</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>A</td><td class="num">3.4 m</td><td class="num">48%</td><td class="num">52%</td><td class="num">0%</td><td class="num">36%</td></tr>
+            <tr><td>1</td><td>B</td><td class="num">3.3 m</td><td class="num">29%</td><td class="num">71%</td><td class="num">0%</td><td class="num">59%</td></tr>
+            <tr><td>2</td><td>A</td><td class="num">3.1 m</td><td class="num">30%</td><td class="num">70%</td><td class="num">0%</td><td class="num">54%</td></tr>
+            <tr><td>2</td><td>B</td><td class="num">3.0 m</td><td class="num">24%</td><td class="num">76%</td><td class="num">0%</td><td class="num">57%</td></tr>
+            <tr><td>3</td><td>A</td><td class="num">3.7 m</td><td class="num">44%</td><td class="num">56%</td><td class="num">0%</td><td class="num">57%</td></tr>
+            <tr><td>3</td><td>B</td><td class="num">2.8 m</td><td class="num">16%</td><td class="num">84%</td><td class="num">0%</td><td class="num">46%</td></tr>
+            <tr><td>4</td><td>A</td><td class="num">3.8 m</td><td class="num">61%</td><td class="num">36%</td><td class="num">3%</td><td class="num">36%</td></tr>
+            <tr><td>4</td><td>B</td><td class="num">3.3 m</td><td class="num">30%</td><td class="num">68%</td><td class="num">2%</td><td class="num">34%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Shares of each team’s attacking time. “Moving together” is the share of sideways moves made together.</p>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code><span class="k">def</span> rope_state(gap):
+    <span class="k">if</span> gap &lt; ROPE_MIN:
+        <span class="k">return</span> <span class="s">"slack"</span>
+    <span class="k">if</span> gap &gt; ROPE_MAX:
+        <span class="k">return</span> <span class="s">"stretched"</span>
+    <span class="k">return</span> <span class="s">"good"</span></code></pre>
+        <div class="note"><b>1. rope_state()</b>Two limits, three states. Change <code>ROPE_MIN</code> and <code>ROPE_MAX</code> to try other ranges.</div>
+
+        <pre><code>gap = abs(xp - xq)
+...
+(p0, q0), (p1, q1) = self.recent[team][0], self.recent[team][-1]
+<span class="k">if</span> max(abs(p1 - p0), abs(q1 - q0)) &gt;= ROPE_MOVE:
+    self.moving[team] += 1
+    <span class="k">if</span> (p1 - p0) * (q1 - q0) &gt; 0 <span class="k">and</span> \
+       abs(abs(p1 - q1) - abs(p0 - q0)) &lt; ROPE_KEEP:
+        self.together[team] += 1</code></pre>
+        <div class="note"><b>2. Rope.update()</b>The gap is the sideways difference of the smoothed positions. Over the last half second: a move if either went 0.3 m sideways; together if both went the same way (the product is positive) and the gap barely changed.</div>
+
+        <pre><code>cv2.line(frame, feet[0], feet[1], ROPE_COLOR[state], 3)
+cv2.line(frame, minimap_point(frame, a[<span class="s">"position"</span>]),
+         minimap_point(frame, b[<span class="s">"position"</span>]), ROPE_COLOR[state], 2)</code></pre>
+        <div class="note"><b>3. The script</b>The rope between the two players’ feet on the video, and between their dots on the mini map. <code>minimap_point()</code> is new in <code>utils/top_down.py</code>.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\06_rope.py</code></pre>
+      <p class="caption">At the end of each match the rope stats are printed and added to <code>results/match_stats.json</code>, with everything from the earlier steps.</p>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Teamwork</b><div class="title">Not just two players</div><span>The rope is the first stat about how the two players of a team move as one.</span></div>
+        <div class="box warn"><b class="big">No ball</b><div class="title">Why the gap changes</div><span>A good team narrows the rope when the ball goes down the middle. Without the ball we cannot tell a smart change from a mistake.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">So many stats that the panel on the video is too small to read.</p>
+          <p class="fix">Next we give the stats their own space: the video at the top left, every number large on the right, the heatmaps along the bottom.</p>
+        </div>
+        <figure>
+          <img src="images/p3s6_good.jpg" width="1280" height="720" alt="A small panel of stats squeezed onto the video.">
+          <figcaption>Everything is there, but tiny.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-7-stats-dashboard.html">
+        <div><small>Next step</small><b>Stats dashboard</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

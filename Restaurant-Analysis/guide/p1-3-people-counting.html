@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People counting – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-3-people-counting.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 1 · Step 3 of 4</p>
+      <h1>People counting</h1>
+      <p class="lead">Turn the boxes into one number and put it on the video.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/03_people_counting.py</li>
+        <li><b>New</b> len(result.boxes)</li>
+        <li><b>New</b> a text panel on the frame</li>
+      </ul>
+
+      <a href="images/p1s3_count.jpg"><img class="shot" src="images/p1s3_count.jpg" width="1280" height="720" alt="The frame with five green boxes and a black panel in the corner reading People: 5."></a>
+      <p class="caption">The count sits in the top-left corner and changes with every frame.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>5</b><span>people at this moment</span></div>
+        <div class="box tile"><b>1</b><span>new line does the counting</span></div>
+        <div class="box tile"><b>9</b><span>highest count in the graph</span></div>
+        <div class="box tile"><b>43 s</b><span>length of the clip</span></div>
+      </div>
+
+      <h2 class="section">Counting is one line</h2>
+      <p class="hint">One box is one person, so the number of boxes is the number of people.</p>
+      <div class="oneline"><code>people_count = <span class="k">len</span>(result.boxes)</code></div>
+
+      <h2 class="section">The count through the whole clip</h2>
+      <p class="hint">What the script shows, sampled twice a second. Move the mouse over the line to read a value.</p>
+      <div class="box chart" id="count-chart"></div>
+
+      <h2 class="section">Is the number right?</h2>
+      <p class="hint">Four moments, counted by the script and counted by eye.</p>
+
+      <div class="cards4">
+        <div class="box pic-card">
+          <span class="when">3 seconds</span>
+          <img src="images/p1_moment_100.jpg" width="480" height="270" alt="Two staff members, each with one box.">
+          <div class="result">Script <b>2</b> · really <b>2</b></div>
+          <span class="verdict ok">Correct</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">8 seconds</span>
+          <img src="images/p1_moment_250.jpg" width="480" height="270" alt="Five people, each with one box.">
+          <div class="result">Script <b>5</b> · really <b>5</b></div>
+          <span class="verdict ok">Correct</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">23 seconds</span>
+          <img src="images/p1_moment_700.jpg" width="480" height="270" alt="Four people and five boxes. The seated man has two.">
+          <div class="result">Script <b>5</b> · really <b>4</b></div>
+          <span class="verdict off">One too many</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">42 seconds</span>
+          <img src="images/p1_moment_1250.jpg" width="480" height="270" alt="Six seated guests and seven boxes. The man at the window has two.">
+          <div class="result">Script <b>7</b> · really <b>6</b></div>
+          <span class="verdict off">One too many</span>
+        </div>
+      </div>
+
+      <h2 class="section">The code in two pieces</h2>
+      <p class="hint">Only what changed from step 2.</p>
+
+      <div class="walk">
+        <pre><code>people_count = len(result.boxes)</code></pre>
+        <div class="note"><b>1. Count</b><code>len()</code> gives the number of items in a list. Here the list is the boxes YOLO returned for this frame.</div>
+
+        <pre><code>cv2.rectangle(frame, (10, 10), (250, 60), (0, 0, 0), -1)
+cv2.putText(frame, f<span class="s">"People: {people_count}"</span>, (20, 46),
+            cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2)</code></pre>
+        <div class="note"><b>2. Show it</b>A black rectangle first, so the white text is readable on any background. The <code>-1</code> means "fill it in".</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\03_people_counting.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box warn"><b class="big">4 of 6</b><div class="title">Moments checked by eye were one too high</div><span>Each time, one person had two boxes. Phase 2 starts by removing those.</span></div>
+        <div class="box warn"><b class="big">Jumpy</b><div class="title">The number flickers</div><span>The line in the graph dips and spikes for half a second at a time. YOLO loses and finds people from frame to frame.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">"7 people" does not say if the restaurant is busy.</p>
+          <p class="fix">In the next step we compare the count with the number of seats.</p>
+        </div>
+        <figure>
+          <img src="images/p1s3_problem.jpg" width="1024" height="640" alt="The script's output at 42 seconds: a panel reading People: 7, one busy table and several empty ones.">
+          <figcaption>"People: 7" at 42 seconds. Busy or quiet?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-4-capacity-readout.html">
+        <div><small>Next step</small><b>Capacity readout</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

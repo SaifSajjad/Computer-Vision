@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YOLO basics – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-1-yolo-basics.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 1</p>
+
+      <p class="eyebrow">Phase 1 · Step 1 of 4</p>
+      <h1>YOLO basics</h1>
+      <p class="lead">Point a ready-made detector at the restaurant video and see everything it recognises.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/01_yolo_basics.py</li>
+        <li><b>Video</b> Cctv Resturant Demo.mp4</li>
+        <li><b>Model</b> yolo11l.pt</li>
+        <li><b>Training needed</b> none</li>
+      </ul>
+
+      <!-- 1. the result first -->
+      <a href="images/p1s1_detections.jpg"><img class="shot" src="images/p1s1_detections.jpg" width="1280" height="720" alt="A frame of the restaurant video covered in labelled boxes: people, chairs, dining tables, potted plants, cups and a vase."></a>
+      <p class="caption">What the script shows, 8 seconds into the video. One box per object.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>42</b><span>objects in this frame</span></div>
+        <div class="box tile hot"><b>5</b><span>of them are people</span></div>
+        <div class="box tile"><b>30</b><span>frames every second</span></div>
+        <div class="box tile"><b>20</b><span>lines of Python</span></div>
+      </div>
+
+      <!-- 2. how it works -->
+      <h2 class="section">How it works</h2>
+      <p class="hint">A video is a stack of pictures. YOLO looks at each one once and says what is in it.</p>
+
+      <div class="flow">
+        <div class="step">
+          <img src="images/p1s1_frame.jpg" width="1280" height="720" alt="The frame with nothing drawn on it.">
+          <span class="label">1. Take a frame</span>
+          <span class="small">one picture from the video</span>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="step engine">
+          <b>YOLO</b>
+          <span class="label">2. Detect</span>
+          <span class="small">"You Only Look Once"</span>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="step">
+          <img src="images/p1s1_detections.jpg" width="1280" height="720" alt="The frame with YOLO's boxes drawn on it.">
+          <span class="label">3. Draw the boxes</span>
+          <span class="small">then do it again for the next frame</span>
+        </div>
+      </div>
+
+      <!-- 3. anatomy of one detection -->
+      <h2 class="section">Every detection has three parts</h2>
+      <p class="hint">Here they are for the man walking in.</p>
+
+      <div class="anatomy">
+        <div class="photo">
+          <img src="images/p1s1_closeup.jpg" width="600" height="560" alt="Close-up of a man and a woman walking into the restaurant, with a box drawn around the man.">
+          <!-- The box, label and numbers are drawn by this page on top of an untouched crop of the frame. -->
+          <svg viewBox="0 0 600 560" aria-hidden="true">
+            <rect x="212" y="80" width="176" height="398" fill="none" stroke="#2a78d6" stroke-width="5"/>
+            <rect x="209" y="38" width="200" height="42" fill="#2a78d6"/>
+            <text x="220" y="68" font-family="system-ui, sans-serif" font-size="28" font-weight="700" fill="#fff">person 0.89</text>
+            <circle cx="212" cy="80" r="9" fill="#fff" stroke="#2a78d6" stroke-width="4"/>
+            <circle cx="388" cy="478" r="9" fill="#fff" stroke="#2a78d6" stroke-width="4"/>
+            <g font-family="system-ui, sans-serif" font-size="26" font-weight="700" text-anchor="middle">
+              <circle cx="262" cy="18" r="17" fill="#fff"/><text x="262" y="27" fill="#2a78d6">1</text>
+              <circle cx="358" cy="18" r="17" fill="#fff"/><text x="358" y="27" fill="#2a78d6">2</text>
+              <circle cx="170" cy="80" r="20" fill="#fff"/><text x="170" y="89" fill="#2a78d6">3</text>
+              <circle cx="430" cy="478" r="20" fill="#fff"/><text x="430" y="487" fill="#2a78d6">3</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="parts">
+          <div class="box part">
+            <span class="n">1</span><span class="name">Class</span>
+            <span class="value">person</span>
+            <span class="why">What it is. The model knows 80 everyday things.</span>
+          </div>
+          <div class="box part">
+            <span class="n">2</span><span class="name">Confidence</span>
+            <span class="value">0.89</span>
+            <span class="why">How sure it is, from 0 to 1. Below 0.25 is thrown away.</span>
+          </div>
+          <div class="box part">
+            <span class="n">3</span><span class="name">Box</span>
+            <span class="value mono">(806, 130) → (894, 329)</span>
+            <span class="why">Top-left and bottom-right corners in pixels. (0, 0) is the top-left of the frame.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. model sizes -->
+      <h2 class="section">Pick a model size</h2>
+      <p class="hint">Same YOLO, five sizes. The letter in the file name says which. Bigger is slower but sees more.</p>
+
+      <div class="models">
+        <div class="box model">
+          <div class="letter">n</div><div class="name">nano</div>
+          <img src="images/p1s1_model_n.jpg" width="480" height="270" alt="Nano: two of the six people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <div class="found"><b>2 of 6</b> people found</div>
+          <dl><dt>Speed</dt><dd>15 ms</dd><dt>File</dt><dd>6 MB</dd></dl>
+        </div>
+        <div class="box model">
+          <div class="letter">s</div><div class="name">small</div>
+          <img src="images/p1s1_model_s.jpg" width="480" height="270" alt="Small: four of the six people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+          <div class="found"><b>4 of 6</b> people found</div>
+          <dl><dt>Speed</dt><dd>14 ms</dd><dt>File</dt><dd>19 MB</dd></dl>
+        </div>
+        <div class="box model">
+          <div class="letter">m</div><div class="name">medium</div>
+          <img src="images/p1s1_model_m.jpg" width="480" height="270" alt="Medium: five of the six people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="found"><b>5 of 6</b> people found</div>
+          <dl><dt>Speed</dt><dd>24 ms</dd><dt>File</dt><dd>41 MB</dd></dl>
+        </div>
+        <div class="box model chosen">
+          <span class="badge">Used here</span>
+          <div class="letter">l</div><div class="name">large</div>
+          <img src="images/p1s1_model_l.jpg" width="480" height="270" alt="Large: five of the six people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="found"><b>5 of 6</b> people found</div>
+          <dl><dt>Speed</dt><dd>30 ms</dd><dt>File</dt><dd>51 MB</dd></dl>
+        </div>
+        <div class="box model">
+          <div class="letter">x</div><div class="name">extra large</div>
+          <img src="images/p1s1_model_x.jpg" width="480" height="270" alt="Extra large: all six people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="found"><b>6 of 6</b> people found</div>
+          <dl><dt>Speed</dt><dd>63 ms</dd><dt>File</dt><dd>115 MB</dd></dl>
+        </div>
+      </div>
+      <p class="caption">All five on the same frame with six seated guests, counting only boxes scored 0.4 or higher. Speed is the time for one frame on this course's laptop GPU; a video at 30 frames per second needs 33 ms or less to keep up.</p>
+
+      <!-- 5. real numbers from the frame -->
+      <h2 class="section">What it found in our frame</h2>
+      <p class="hint">Most of it is furniture. Only the blue bar matters to a restaurant owner.</p>
+
+      <div class="box counts" role="img" aria-label="Chairs 22, dining tables 9, people 5, potted plants 3, cups 2, vase 1.">
+        <span>Chair</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="value">22</span>
+        <span>Dining table</span><div class="track"><div class="fill" style="width:40.9%"></div></div><span class="value">9</span>
+        <span><b>Person</b></span><div class="track"><div class="fill people" style="width:22.7%"></div></div><span class="value"><b>5</b></span>
+        <span>Potted plant</span><div class="track"><div class="fill" style="width:13.6%"></div></div><span class="value">3</span>
+        <span>Cup</span><div class="track"><div class="fill" style="width:9.1%"></div></div><span class="value">2</span>
+        <span>Vase</span><div class="track"><div class="fill" style="width:4.5%"></div></div><span class="value">1</span>
+      </div>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>The five people</th><th>Confidence</th><th>Box (x1, y1, x2, y2)</th></tr></thead>
+          <tbody>
+            <tr><td>Staff wiping a table</td><td><span class="meter"><i style="width:90%"></i></span>0.90</td><td class="mono">426, 150, 508, 345</td></tr>
+            <tr><td>Man walking in</td><td><span class="meter"><i style="width:89%"></i></span>0.89</td><td class="mono">806, 130, 894, 329</td></tr>
+            <tr><td>Woman walking in</td><td><span class="meter"><i style="width:83%"></i></span>0.83</td><td class="mono">886, 162, 954, 340</td></tr>
+            <tr><td>Staff in front of the counter</td><td><span class="meter"><i style="width:82%"></i></span>0.82</td><td class="mono">645, 85, 693, 218</td></tr>
+            <tr><td>Staff behind the counter</td><td><span class="meter"><i style="width:53%"></i></span>0.53</td><td class="mono">731, 92, 770, 153</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- 6. the code -->
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">The whole of <code>phase_1/01_yolo_basics.py</code>.</p>
+
+      <div class="walk">
+        <pre><code><span class="k">import</span> cv2
+<span class="k">from</span> ultralytics <span class="k">import</span> YOLO
+
+VIDEO_PATH = <span class="s">"videos/Cctv Resturant Demo.mp4"</span>
+DISPLAY_SIZE = (960, 540)
+
+model = YOLO(<span class="s">"models/yolo11l.pt"</span>)
+
+cap = cv2.VideoCapture(VIDEO_PATH)</code></pre>
+        <div class="note"><b>1. Set up</b>Load the model once and open the video. OpenCV (<code>cv2</code>) handles the video, Ultralytics gives us YOLO.</div>
+
+        <pre><code><span class="k">while</span> True:
+    ok, frame = cap.read()
+    <span class="k">if not</span> ok:
+        <span class="k">break</span>  <span class="c"># end of the video</span></code></pre>
+        <div class="note"><b>2. One frame at a time</b>Each trip round the loop reads the next picture. No pictures left, loop ends.</div>
+
+        <pre><code>    results = model(frame, verbose=False)
+    result = results[0]
+
+    annotated = result.plot()
+    annotated_resized = cv2.resize(annotated, DISPLAY_SIZE)
+
+    cv2.imshow(<span class="s">"Part 1 - YOLO basics (press Q to quit)"</span>, annotated_resized)
+    <span class="k">if</span> cv2.waitKey(1) &amp; 0xFF == ord(<span class="s">"q"</span>):
+        <span class="k">break</span>
+
+cap.release()
+cv2.destroyAllWindows()</code></pre>
+        <div class="note"><b>3. Detect, draw, show</b><code>model(frame)</code> is the detection. <code>result.plot()</code> draws every box for us. <code>cv2.imshow</code> puts it in a window.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\01_yolo_basics.py</code></pre>
+      <p class="caption">Run from the project folder, after <code>setup.bat</code>. Press <b>Q</b> to close the window.</p>
+
+      <!-- 7. what to notice -->
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">5 / 5</b><div class="title">Every person found</div><span>Even the staff member half hidden behind the counter.</span></div>
+        <div class="box warn"><b class="big">0.53</b><div class="title">Hidden means less sure</div><span>That half-hidden person scores far below the 0.82 to 0.90 of the others.</span></div>
+        <div class="box warn"><b class="big">37 of 42</b><div class="title">Mostly furniture</div><span>Chairs, tables, plants and cups bury the people we want.</span></div>
+        <div class="box warn"><b class="big">2 tables</b><div class="title">Boxed twice</div><span>The same thing happens to people later. Phase 2 starts by fixing it.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">The picture is too busy to use.</p>
+          <p class="fix">In the next step we ask YOLO for people only, and draw the boxes ourselves.</p>
+        </div>
+        <figure>
+          <img src="images/p1s1_problem.jpg" width="800" height="500" alt="The middle of the frame from this step: chair and table labels pile on top of each other and hide the people.">
+          <figcaption>Chairs and tables bury the people.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-2-people-detection.html">
+        <div><small>Next step</small><b>People detection</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

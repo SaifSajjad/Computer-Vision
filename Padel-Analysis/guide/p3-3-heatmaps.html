@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heatmaps – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-3-heatmaps.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 3 · Step 3 of 7</p>
+      <h1>Heatmaps</h1>
+      <p class="lead">Cut each half of the court into 25 cm squares and add up how long each player stands on each one. Always draw it from the player’s own end, net at the top, so changes of ends do not mix it up.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_3/03_heatmaps.py</li>
+        <li><b>Helper</b> utils/stats.py</li>
+        <li><b>New</b> Heatmaps, cv2.applyColorMap</li>
+        <li><b>Saves</b> results/heatmaps_match_1.png …</li>
+      </ul>
+
+      <a href="images/p3s3_heatmaps.jpg"><img class="shot" src="images/p3s3_heatmaps.jpg" width="1280" height="720" alt="The main camera late in match 1. Along the bottom left are four small heatmaps, one per player, each with the net at the top."></a>
+      <p class="caption">3:20, late in match 1. The four heatmaps grow along the bottom as the match goes on.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>4 × 4</b><span>heatmaps: four players, four matches</span></div>
+        <div class="box tile"><b>25 cm</b><span>squares, 40 × 40 per half court</span></div>
+        <div class="box tile"><b>8 of 8</b><span>teams with the two hot spots on opposite halves</span></div>
+        <div class="box tile"><b>1</b><span>picture per match in the results folder</span></div>
+      </div>
+
+      <h2 class="section">Seen from their own end</h2>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">The problem</div><p class="what">The teams change ends</p><p class="why">In camera coordinates a player is near the camera in one point and far from it in the next. Their time would be spread over both halves of the court.</p></div>
+        <div class="box switch"><div class="code-big">The fix</div><p class="what">Measure from the net, left to right as they look</p><p class="why">Rows are metres from the net; columns are <code>own_side_x()</code> from Phase 2, so left is the player’s own left. Every heatmap has the net at the top.</p></div>
+      </div>
+
+      <h2 class="section">How much to spread, compared</h2>
+      <p class="hint">Each frame lands in one square. Left alone, that is a speckle of single squares. Spreading each square’s time over its neighbours (a Gaussian blur) shows the areas.</p>
+      <a href="images/p3s3_blur.jpg"><img class="shot" src="images/p3s3_blur.jpg" width="992" height="270" alt="The same heatmap of one player four times. No spreading: scattered single squares. 25 cm: small separate spots. 50 cm: a clear hot spot near the net and a weaker one behind. 1 m: one large blob."></a>
+      <p class="caption">Team B P4, match 1. 50 cm keeps the two places this player stands (near the net and further back) apart without the speckle. 1 m merges them.</p>
+
+      <h2 class="section">All four matches</h2>
+      <a href="images/p3s3_all.jpg"><img class="shot" src="images/p3s3_all.jpg" width="992" height="1088" alt="Four rows of four heatmaps, one row per match. In every row the two players of Team A have their hot spots on different halves, left and right, and so do the two players of Team B. Most players have a hot spot about 3 to 4 metres from the net, some a second one further back."></a>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Left and right</div><p class="what">Teammates split the court</p><p class="why">In all 8 teams one player’s hot spot is on the left half and the other’s on the right. This is how padel is played, and it also shows that the names from Phase 2 stay right.</p></div>
+        <div class="box switch"><div class="code-big">Net and back</div><p class="what">Two places, not one</p><p class="why">Most players have a hot spot 3 to 4 metres from the net and some time 7 to 8 metres back. The picture shows it; it does not say how much.</p></div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code>x = own_side_x(player[<span class="s">"position"</span>])
+depth = distance_from_net(player[<span class="s">"position"</span>])
+row, col = int(depth / CELL), int(x / CELL)
+grid[row, col] += 1 / self.fps</code></pre>
+        <div class="note"><b>1. Heatmaps.update()</b>Which 25 cm square the player stands on, from their own end. Each frame adds one 25th of a second to it.</div>
+
+        <pre><code>grid = cv2.GaussianBlur(self.time[p], (0, 0), 0.5 / CELL)
+heat = (255 * grid / grid.max()).astype(np.uint8)
+colored = cv2.applyColorMap(heat, cv2.COLORMAP_INFERNO)</code></pre>
+        <div class="note"><b>2. Heatmaps.image()</b>Spread over about half a metre, scale so the hottest square is 255, and colour it: black, purple, orange, yellow. Then the net, service line and centre line are drawn on top.</div>
+
+        <pre><code>strip = heatmap_strip(heatmaps, pixels_per_metre=6)
+frame[frame.shape[0] - h - 10: frame.shape[0] - 10,
+      10: 10 + w] = strip</code></pre>
+        <div class="note"><b>3. The script</b>The four heatmaps side by side, small, pasted into the bottom left of the frame. At the end of each match a large version is saved in <code>results</code>.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\03_heatmaps.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Where</b><div class="title">Each player’s part of the court</div><span>Left or right, near the net or at the back, at a glance.</span></div>
+        <div class="box warn"><b class="big">A picture</b><div class="title">Not a number</div><span>You can see that a player spends time at the net, but not how much.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">The heatmap shows the net and the back, but not how much time each.</p>
+          <p class="fix">Next we draw a line between the two and count the share of time each player, and each team, spends at the net.</p>
+        </div>
+        <figure>
+          <img src="images/p3s3_blur.jpg" width="992" height="270" alt="A heatmap with a hot spot near the net and a weaker one further back.">
+          <figcaption>Two hot spots. How much time in each?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-4-net-or-back.html">
+        <div><small>Next step</small><b>Net or back court</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

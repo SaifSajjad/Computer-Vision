@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Net or back court – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-4-net-or-back.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 4</p>
+
+      <p class="eyebrow">Phase 3 · Step 4 of 7</p>
+      <h1>Net or back court</h1>
+      <p class="lead">Players closer than 6 metres to the net are at the net; further away they are at the back. Count the share of time each player spends at the net, and how often both players of a team are there together.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_3/04_net_or_back.py</li>
+        <li><b>Helper</b> utils/stats.py</li>
+        <li><b>New</b> Zones, NET_ZONE 6 m</li>
+        <li><b>Saves</b> results/match_stats.json</li>
+      </ul>
+
+      <a href="images/p3s4_net.jpg"><img class="shot" src="images/p3s4_net.jpg" width="1280" height="720" alt="The main camera late in match 1. Under each player's box is net or back. The panel lists distance, top speed and share of time at the net for each player, and for each team how often both players were at the net."></a>
+      <p class="caption">3:20, late in match 1. Under each box: net or back right now. In the panel: all the Phase 3 stats.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>6 m</b><span>from the net: the line between net and back</span></div>
+        <div class="box tile"><b>39–76%</b><span>of the time at the net, per player</span></div>
+        <div class="box tile"><b>35–56%</b><span>of the time a team has both players at the net</span></div>
+        <div class="box tile"><b>1</b><span>file with every stat of every match</span></div>
+      </div>
+
+      <h2 class="section">Where to draw the line, measured</h2>
+      <p class="hint">How far from the net all players stood, over every settled main-camera frame of the video. Two peaks: at the net and at the back.</p>
+      <div class="box counts">
+          <span>0.0–0.5 m</span><div class="track"><div class="fill people" style="width:6%"></div></div><span class="value">1.0%</span>
+          <span>0.5–1.0 m</span><div class="track"><div class="fill people" style="width:6%"></div></div><span class="value">1.0%</span>
+          <span>1.0–1.5 m</span><div class="track"><div class="fill people" style="width:9%"></div></div><span class="value">1.4%</span>
+          <span>1.5–2.0 m</span><div class="track"><div class="fill people" style="width:8%"></div></div><span class="value">1.3%</span>
+          <span>2.0–2.5 m</span><div class="track"><div class="fill people" style="width:11%"></div></div><span class="value">1.6%</span>
+          <span>2.5–3.0 m</span><div class="track"><div class="fill people" style="width:17%"></div></div><span class="value">2.7%</span>
+          <span>3.0–3.5 m</span><div class="track"><div class="fill people" style="width:100%"></div></div><span class="value">15.5%</span>
+          <span>3.5–4.0 m</span><div class="track"><div class="fill people" style="width:67%"></div></div><span class="value">10.3%</span>
+          <span>4.0–4.5 m</span><div class="track"><div class="fill people" style="width:60%"></div></div><span class="value">9.3%</span>
+          <span>4.5–5.0 m</span><div class="track"><div class="fill people" style="width:42%"></div></div><span class="value">6.4%</span>
+          <span>5.0–5.5 m</span><div class="track"><div class="fill people" style="width:33%"></div></div><span class="value">5.1%</span>
+          <span>5.5–6.0 m</span><div class="track"><div class="fill people" style="width:32%"></div></div><span class="value">4.9%</span>
+          <span>6.0–6.5 m</span><div class="track"><div class="fill" style="width:31%"></div></div><span class="value">4.8%</span>
+          <span>6.5–7.0 m</span><div class="track"><div class="fill" style="width:36%"></div></div><span class="value">5.6%</span>
+          <span>7.0–7.5 m</span><div class="track"><div class="fill" style="width:44%"></div></div><span class="value">6.8%</span>
+          <span>7.5–8.0 m</span><div class="track"><div class="fill" style="width:47%"></div></div><span class="value">7.3%</span>
+          <span>8.0–8.5 m</span><div class="track"><div class="fill" style="width:37%"></div></div><span class="value">5.8%</span>
+          <span>8.5–9.0 m</span><div class="track"><div class="fill" style="width:29%"></div></div><span class="value">4.5%</span>
+          <span>9.0–9.5 m</span><div class="track"><div class="fill" style="width:22%"></div></div><span class="value">3.4%</span>
+          <span>9.5–10.0 m</span><div class="track"><div class="fill" style="width:9%"></div></div><span class="value">1.3%</span>
+      </div>
+      <p class="caption">Blue: counted as at the net. The fewest frames are between 5.5 and 6.5 m: players pass through, they do not stay. The line goes in that dip, at 6 m, just in front of the service line at 6.95 m.</p>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Why not the service line?</div><p class="what">6.95 m is in the back peak</p><p class="why">Players at the back often stand at 7 to 8 m. A line at the service line would cut that group in two and make the share jump with every small step.</p></div>
+        <div class="box switch"><div class="code-big">Why a dip</div><p class="what">A line where nobody stays is steady</p><p class="why">Moving the line half a metre either way only moves a few per cent of the frames from one side to the other.</p></div>
+      </div>
+
+      <h2 class="section">Per match</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th class="num">A P1</th><th class="num">A P2</th><th class="num">B P3</th><th class="num">B P4</th><th class="num">Team A both</th><th class="num">Team B both</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">60%</td><td class="num">58%</td><td class="num">76%</td><td class="num">63%</td><td class="num">43%</td><td class="num">54%</td></tr>
+            <tr><td>2</td><td class="num">59%</td><td class="num">66%</td><td class="num">56%</td><td class="num">69%</td><td class="num">52%</td><td class="num">47%</td></tr>
+            <tr><td>3</td><td class="num">57%</td><td class="num">45%</td><td class="num">64%</td><td class="num">70%</td><td class="num">35%</td><td class="num">56%</td></tr>
+            <tr><td>4</td><td class="num">59%</td><td class="num">63%</td><td class="num">39%</td><td class="num">62%</td><td class="num">47%</td><td class="num">38%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Share of each player’s settled main-camera time spent closer than 6 m to the net. “Both” counts only frames where both players of the team were found.</p>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code><span class="k">def</span> distance_from_net(position):
+    <span class="k">return</span> abs(position[1] - COURT_LENGTH / 2)</code></pre>
+        <div class="note"><b>1. distance_from_net()</b>The net is halfway along the court, at 10 m. The same for both ends.</div>
+
+        <pre><code><span class="k">if</span> distance_from_net(player[<span class="s">"position"</span>]) &lt; NET_ZONE:
+    self.net[p] += 1 / self.fps
+<span class="k">else</span>:
+    self.back[p] += 1 / self.fps</code></pre>
+        <div class="note"><b>2. Zones.update(): players</b>Each frame adds one 25th of a second to the net or the back.</div>
+
+        <pre><code><span class="k">if</span> p <span class="k">in</span> players <span class="k">and</span> q <span class="k">in</span> players:
+    self.team_time[team] += 1 / self.fps
+    <span class="k">if</span> all(distance_from_net(players[r][<span class="s">"position"</span>]) &lt; NET_ZONE
+           <span class="k">for</span> r <span class="k">in</span> (p, q)):
+        self.team_net[team] += 1 / self.fps</code></pre>
+        <div class="note"><b>3. Zones.update(): teams</b>Only frames where both players are found count, and of those, the ones with both at the net.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\04_net_or_back.py</code></pre>
+      <p class="caption">At the end of each match the terminal shows every stat, and <code>results/match_stats.json</code> and <code>results/heatmaps_match_N.png</code> are written.</p>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">One file</b><div class="title">Every stat, every match</div><span>Distance, top speed, time at the net per player, both at the net per team.</span></div>
+        <div class="box warn"><b class="big">Too simple</b><div class="title">“At the net” mixes good and bad</div><span>Right on the net and 4 m back both count as “at the net”, but coaches see one as risky and the other as ideal.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Two zones cannot tell a good position at the net from a risky one.</p>
+          <p class="fix">Coaches say the best place is about 3 to 4 m from the net. Next we split each half into three regions: too close, ideal and back.</p>
+        </div>
+        <figure>
+          <img src="images/p3s4_net.jpg" width="1280" height="720" alt="Players labelled net or back, with no difference between right on the net and a few metres behind it.">
+          <figcaption>“net” for every player in front of 6 m.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-5-court-regions.html">
+        <div><small>Next step</small><b>Court regions</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

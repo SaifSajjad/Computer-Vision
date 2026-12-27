@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speed – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-2-speed.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 3 · Step 2 of 7</p>
+      <h1>Speed</h1>
+      <p class="lead">Speed is distance over time. Measure how far each player’s smoothed position got in the last half second, show it under the box, and keep the fastest one.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_3/02_speed.py</li>
+        <li><b>Helper</b> utils/stats.py</li>
+        <li><b>New</b> speed, top_speed</li>
+        <li><b>Setting</b> SPEED_SECONDS 0.5</li>
+      </ul>
+
+      <a href="images/p3s2_speed.jpg"><img class="shot" src="images/p3s2_speed.jpg" width="1280" height="720" alt="The main camera late in match 1. Under each player's box is their speed right now in metres per second. The panel on the left shows each player's distance and top speed in the match."></a>
+      <p class="caption">3:20, late in match 1. Under each box: speed right now. On the left: distance and top speed in the match.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>3.8–4.7 m/s</b><span>top speeds, 14 to 17 km/h</span></div>
+        <div class="box tile"><b>1.2–1.5 m/s</b><span>average while the main camera is on</span></div>
+        <div class="box tile"><b>0.5 s</b><span>window the speed is measured over</span></div>
+        <div class="box tile"><b>1</b><span>bug that halved every top speed</span></div>
+      </div>
+
+      <h2 class="section">Over how long to measure, measured</h2>
+      <p class="hint">Speed over one frame jumps with every wobble that smoothing leaves. Over a long time it hides short sprints. Same test as for distance: the reading when hardly moving, and the fastest runs.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Speed measured over</th><th class="num">Reads while standing still</th><th class="num">Fastest 1% of moments</th><th class="num">Fastest of all</th></tr></thead>
+          <tbody>
+            <tr><td>1 frame (0.04 s)</td><td class="num">0.37 m/s</td><td class="num">4.7 m/s</td><td class="num">6.9 m/s</td></tr>
+            <tr><td>0.2 s</td><td class="num">0.33 m/s</td><td class="num">4.2 m/s</td><td class="num">5.9 m/s</td></tr>
+            <tr class="chosen"><td>0.5 s</td><td class="num">0.32 m/s</td><td class="num">3.6 m/s</td><td class="num">4.9 m/s</td></tr>
+            <tr><td>1 s</td><td class="num">0.29 m/s</td><td class="num">3.1 m/s</td><td class="num">4.4 m/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Padel sprints are short: a few steps to the side or back. 0.5 s is long enough to steady the number and short enough to catch them. The 6.9 m/s over one frame is a wobble, not a sprint.</p>
+
+      <h2 class="section">The bug that halved every sprint</h2>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">First version</div><p class="what">Top speeds of about 2.3 m/s</p><p class="why">The glitch check compared each new position with the <b>smoothed</b> position. Smoothing lags behind a running player by up to half a metre, so every fast run looked like a 0.4 m jump and was thrown away.</p></div>
+        <div class="box switch"><div class="code-big">Fixed</div><p class="what">Top speeds of 3.8–4.7 m/s</p><p class="why">The glitch check now compares with the position in the frame before, as measured. Distances went up by about 30% as well, because the fast runs are counted again.</p></div>
+      </div>
+
+      <h2 class="section">Top speed per match</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th class="num">Team A P1</th><th class="num">Team A P2</th><th class="num">Team B P3</th><th class="num">Team B P4</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">3.9 m/s</td><td class="num">4.1 m/s</td><td class="num">4.2 m/s</td><td class="num">4.6 m/s</td></tr>
+            <tr><td>2</td><td class="num">4.0 m/s</td><td class="num">4.7 m/s</td><td class="num">4.2 m/s</td><td class="num">4.3 m/s</td></tr>
+            <tr><td>3</td><td class="num">4.0 m/s</td><td class="num">4.1 m/s</td><td class="num">3.8 m/s</td><td class="num">4.0 m/s</td></tr>
+            <tr><td>4</td><td class="num">4.5 m/s</td><td class="num">4.1 m/s</td><td class="num">3.9 m/s</td><td class="num">4.5 m/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Multiply by 3.6 for km/h: 4.7 m/s is 17 km/h.</p>
+
+      <h2 class="section">The code in two pieces</h2>
+      <div class="walk">
+        <pre><code>self.recent[p].append(self.smooth[p])
+window = int(SPEED_SECONDS * self.fps)
+self.recent[p] = self.recent[p][-(window + 1):]
+<span class="k">if</span> len(self.recent[p]) &gt; window:
+    self.speed[p] = math.dist(self.recent[p][0],
+                              self.recent[p][-1]) / SPEED_SECONDS
+    self.top_speed[p] = max(self.top_speed[p], self.speed[p])</code></pre>
+        <div class="note"><b>1. Movement: speed</b>Keep the smoothed positions of the last 13 frames (half a second at 25 fps). Speed is the distance from the oldest to the newest, divided by half a second.</div>
+
+        <pre><code>labels = {p: f<span class="s">"{movement.speed[p]:.1f} m/s"</span> <span class="k">for</span> p <span class="k">in</span> PLAYERS}
+finder.draw(frame, info, labels)</code></pre>
+        <div class="note"><b>2. The script</b>The speed goes under each box, the top speed in the panel. At the end of each match the terminal shows distance, average and top speed.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\02_speed.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">4–5 m/s</b><div class="title">Top speeds that look like sprints</div><span>Short, sharp runs to the side and back, like padel.</span></div>
+        <div class="box warn"><b class="big">Numbers only</b><div class="title">Where do they run?</div><span>Distance and speed say how much, not where on the court.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">The numbers say how much each player moves, not where.</p>
+          <p class="fix">Next we add up the time each player spends on every spot of the court and draw it as a heatmap.</p>
+        </div>
+        <figure>
+          <img src="images/p3s2_speed.jpg" width="1280" height="720" alt="Speeds under each player and top speeds in the panel, but nothing about where they play.">
+          <figcaption>How fast, but where?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-3-heatmaps.html">
+        <div><small>Next step</small><b>Heatmaps</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

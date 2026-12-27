@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distance covered – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-1-distance-covered.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 1</p>
+
+      <p class="eyebrow">Phase 3 · Step 1 of 7</p>
+      <h1>Distance covered</h1>
+      <p class="lead">Add up how far each named player moves, in metres. Smooth the wobbly feet point first, skip glitches, and only count once the names are settled.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_3/01_distance_covered.py</li>
+        <li><b>Helpers</b> utils/pipeline.py, utils/stats.py</li>
+        <li><b>New</b> PlayerFinder, Movement</li>
+        <li><b>Settings</b> SMOOTHING 0.3, GLITCH_STEP 0.4 m</li>
+      </ul>
+
+      <a href="images/p3s1_distance.jpg"><img class="shot" src="images/p3s1_distance.jpg" width="1280" height="720" alt="The main camera late in match 1. Under each player's box is the distance covered in this point. A panel on the left lists the distance each player has covered in the match so far."></a>
+      <p class="caption">3:20, late in match 1. Under each box: metres in this point. On the left: metres in the match so far.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>145–196 m</b><span>per player, per match, while the main camera is on</span></div>
+        <div class="box tile"><b>13 cm</b><span>typical wobble of the feet point</span></div>
+        <div class="box tile"><b>−29%</b><span>distance once the wobble is smoothed out</span></div>
+        <div class="box tile"><b>1</b><span>new helper for all of Phase 2</span></div>
+      </div>
+
+      <h2 class="section">Phase 2 in one object</h2>
+      <p class="hint">The Phase 3 scripts all need the same thing: the 4 named players in every frame. That is everything from Phase 2 step 5, so it moves into <code>utils/pipeline.py</code> as one class.</p>
+      <div class="walk">
+        <pre><code>finder = PlayerFinder(<span class="s">"models/yolo11n.pt"</span>, COURT_PATH, REFERENCE_PATH)
+...
+info = finder.find(frame)
+info[<span class="s">"players"</span>]   <span class="c"># 1 -&gt; {"box": ..., "position": (x, y)}</span>
+info[<span class="s">"settled"</span>]   <span class="c"># names checked after a cut?</span>
+info[<span class="s">"new_point"</span>], info[<span class="s">"new_match"</span>]
+finder.draw(frame, info, labels)</code></pre>
+        <div class="note"><b>PlayerFinder</b>Court view check, YOLO, tracking, teams, change of ends and names, unchanged. We checked it on the whole video: in all 14,210 main-camera frames it gives exactly the same names and boxes as Phase 2 step 5.</div>
+      </div>
+
+      <h2 class="section">The feet point wobbles</h2>
+      <p class="hint">YOLO’s box changes a little from frame to frame even when a player stands still, so the feet point wobbles by about 13 cm. Added up 25 times a second, the wobble becomes metres that were never run.</p>
+      <a href="images/p3s1_smoothing.jpg"><img class="shot" src="images/p3s1_smoothing.jpg" width="968" height="363" alt="One player's path during a 13.6 second point, seen from above, twice. Left: the raw path, full of small zigzags, 15.8 m. Right: the smoothed path, the same shape without the zigzags, 11.8 m."></a>
+      <p class="caption">Player 3 in one point of match 1, from above. Same movement, 4 m less once the zigzags are gone.</p>
+
+      <h2 class="section">How much to smooth, measured</h2>
+      <p class="hint">There is no tape measure for the true distance, so we judged each setting two ways on all the players over the whole video: what it reads when a player hardly moves over 2 seconds (should be low), and how fast the fastest runs come out (should still look like sprints, 4–5 m/s).</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Smoothing</th><th class="num">Average speed while visible</th><th class="num">Reads while standing still</th><th class="num">Fastest 0.5 s run</th></tr></thead>
+          <tbody>
+            <tr><td>None (raw)</td><td class="num">1.86 m/s</td><td class="num">0.94 m/s</td><td class="num">5.4 m/s</td></tr>
+            <tr><td>0.5 new, 0.5 old</td><td class="num">1.49 m/s</td><td class="num">0.69 m/s</td><td class="num">5.2 m/s</td></tr>
+            <tr class="chosen"><td>0.3 new, 0.7 old</td><td class="num">1.32 m/s</td><td class="num">0.58 m/s</td><td class="num">4.9 m/s</td></tr>
+            <tr><td>0.2 new, 0.8 old</td><td class="num">1.20 m/s</td><td class="num">0.52 m/s</td><td class="num">4.6 m/s</td></tr>
+            <tr><td>0.1 new, 0.9 old</td><td class="num">0.98 m/s</td><td class="num">0.41 m/s</td><td class="num">4.2 m/s</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Picked: 0.3</div><p class="what">Most of the wobble gone, sprints kept</p><p class="why">Stronger smoothing keeps lowering the standing-still reading, but it also starts to cut real sprints short. Some of the “standing still” reading is real: split steps and small shuffles.</p></div>
+        <div class="box switch"><div class="code-big">Honest limit</div><p class="what">The total depends on the setting</p><p class="why">From the gentlest (0.5) to the strongest (0.1) setting, the total goes from 13% more to 26% less than with 0.3. Compare players with each other, measured the same way; do not compare with numbers from a GPS vest.</p></div>
+      </div>
+
+      <h2 class="section">Two more things not to count</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Cause</th><th class="num">Jumps over 0.5 m in one frame</th><th>What we do</th></tr></thead>
+          <tbody>
+            <tr><td>Names still being checked after a cut: for a moment a number is on the wrong person</td><td class="num">170</td><td>Count nothing until the names are settled</td></tr>
+            <tr><td>The box glitches on the same person: crouching, legs hidden, a racket overhead</td><td class="num">374</td><td>A step over 0.4 m in one frame (10 m/s) starts the count again from the new spot</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Out of 53,319 frame-to-frame steps. Without these two rules, the fastest half-second runs came out at 26 m/s, which no one can run.</p>
+
+      <h2 class="section">Distance per match</h2>
+      <p class="hint">Only while the main camera is on and the names are settled: about 2 minutes per player per match in these highlights.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th class="num">Team A P1</th><th class="num">Team A P2</th><th class="num">Team B P3</th><th class="num">Team B P4</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">182 m</td><td class="num">153 m</td><td class="num">158 m</td><td class="num">196 m</td></tr>
+            <tr><td>2</td><td class="num">169 m</td><td class="num">173 m</td><td class="num">188 m</td><td class="num">188 m</td></tr>
+            <tr><td>3</td><td class="num">146 m</td><td class="num">154 m</td><td class="num">148 m</td><td class="num">145 m</td></tr>
+            <tr><td>4</td><td class="num">185 m</td><td class="num">165 m</td><td class="num">175 m</td><td class="num">158 m</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">The class <code>Movement</code> in <code>utils/stats.py</code>.</p>
+      <div class="walk">
+        <pre><code>jumped = math.dist((x, y), self.last[p]) &gt; GLITCH_STEP
+self.last[p] = (x, y)
+<span class="k">if</span> jumped:
+    self.smooth[p] = (x, y)
+    <span class="k">continue</span></code></pre>
+        <div class="note"><b>1. Skip glitches</b>Compare with the position in the frame before. A jump over 0.4 m is not a step: start again from the new spot.</div>
+
+        <pre><code>new = (SMOOTHING * x + (1 - SMOOTHING) * sx,
+       SMOOTHING * y + (1 - SMOOTHING) * sy)
+step = math.dist(new, (sx, sy))
+self.distance[p] += step</code></pre>
+        <div class="note"><b>2. Smooth, then add</b>The new smoothed position is 30% the new measurement and 70% the smoothed position before. The distance between two smoothed positions is added up.</div>
+
+        <pre><code><span class="k">if</span> info[<span class="s">"new_match"</span>]:
+    movement = Movement()
+<span class="k">elif</span> info[<span class="s">"new_point"</span>]:
+    movement.new_point()
+movement.update(info[<span class="s">"players"</span>], info[<span class="s">"settled"</span>])</code></pre>
+        <div class="note"><b>3. The script</b>A new match starts from zero. At a new point we do not know how the players moved while the camera was away, so the smoothing starts fresh.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\01_distance_covered.py</code></pre>
+      <p class="caption">At the end of each match the distances are printed in the terminal.</p>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Metres</b><div class="title">For every named player</div><span>Per point under the box, per match in the panel.</span></div>
+        <div class="box warn"><b class="big">Only the main camera</b><div class="title">Highlights, not the whole match</div><span>What happens during replays and close-ups is never counted.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">A total does not say how hard a player is working right now.</p>
+          <p class="fix">Next we turn the same movement into a speed, and keep each player’s top speed.</p>
+        </div>
+        <figure>
+          <img src="images/p3s1_distance.jpg" width="1280" height="720" alt="Distances under each player and in the panel, but nothing about speed.">
+          <figcaption>How many metres, but how fast?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-2-speed.html">
+        <div><small>Next step</small><b>Speed</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

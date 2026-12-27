@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People detection – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-2-people-detection.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 1 · Step 2 of 4</p>
+      <h1>People detection</h1>
+      <p class="lead">Keep the people, drop the furniture, and draw the boxes ourselves.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/02_people_detection.py</li>
+        <li><b>New</b> classes=[0]</li>
+        <li><b>New</b> conf=0.3</li>
+        <li><b>New</b> cv2.rectangle, cv2.putText</li>
+      </ul>
+
+      <a href="images/p1s2_people.jpg"><img class="shot" src="images/p1s2_people.jpg" width="1280" height="720" alt="The same frame with only five green boxes, one around each person."></a>
+      <p class="caption">The same moment as step 1. Five boxes, all of them people.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>42 → 5</b><span>boxes on the same frame</span></div>
+        <div class="box tile hot"><b>1</b><span>class kept, out of 80</span></div>
+        <div class="box tile"><b>0.3</b><span>lowest confidence we accept</span></div>
+        <div class="box tile"><b>2</b><span>new words in the YOLO call</span></div>
+      </div>
+
+      <h2 class="section">Two switches on the YOLO call</h2>
+      <p class="hint">Step 1 called <code>model(frame)</code>. Now we tell it what we want back.</p>
+
+      <div class="cards2">
+        <div class="box switch">
+          <div class="code-big">classes=[0]</div>
+          <div class="what">Only return people</div>
+          <p class="why">Every class has a number. Person is 0. Everything else in our frame is left out.</p>
+          <div class="ids">
+            <span class="keep"><b>0</b> person</span>
+            <span><b>41</b> cup</span>
+            <span><b>56</b> chair</span>
+            <span><b>58</b> potted plant</span>
+            <span><b>60</b> dining table</span>
+            <span><b>75</b> vase</span>
+          </div>
+        </div>
+        <div class="box switch">
+          <div class="code-big">conf=0.3</div>
+          <div class="what">Only return boxes it is fairly sure about</div>
+          <p class="why">Anything scored under 0.3 is dropped. Too low and you get false boxes, too high and you lose real people.</p>
+        </div>
+      </div>
+
+      <h2 class="section">What the confidence setting does</h2>
+      <p class="hint">Same frame, three settings. The five people scored 0.90, 0.89, 0.83, 0.82 and 0.53.</p>
+
+      <div class="cards3">
+        <div class="box pic-card">
+          <span class="big">0.3</span>
+          <img src="images/p1s2_conf_30.jpg" width="480" height="270" alt="At 0.3 all five people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="result"><b>5 of 5</b> people kept</div>
+          <span class="verdict ok">Used here</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">0.6</span>
+          <img src="images/p1s2_conf_60.jpg" width="480" height="270" alt="At 0.6 four people have a box. The staff member behind the counter is lost.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="result"><b>4 of 5</b> people kept</div>
+          <span class="verdict off">Loses the half-hidden one</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">0.85</span>
+          <img src="images/p1s2_conf_85.jpg" width="480" height="270" alt="At 0.85 only two people have a box.">
+          <div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="result"><b>2 of 5</b> people kept</div>
+          <span class="verdict off">Too strict</span>
+        </div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">Only what changed from step 1.</p>
+
+      <div class="walk">
+        <pre><code>PERSON_CLASS_ID = 0
+CONFIDENCE = 0.3</code></pre>
+        <div class="note"><b>1. Two settings</b>Named at the top so they are easy to find and change.</div>
+
+        <pre><code>result = model(frame,
+               classes=[PERSON_CLASS_ID],
+               conf=CONFIDENCE,
+               verbose=False)[0]</code></pre>
+        <div class="note"><b>2. Ask for people only</b>The two switches go inside the YOLO call. The <code>[0]</code> at the end takes the one result, as before.</div>
+
+        <pre><code><span class="k">for</span> box <span class="k">in</span> result.boxes:
+    x1, y1, x2, y2 = map(int, box.xyxy[0])
+    confidence = float(box.conf)
+    cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
+    cv2.putText(frame, f<span class="s">"person {confidence:.2f}"</span>, (x1, y1 - 8),
+                cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 255, 0), 2)</code></pre>
+        <div class="note"><b>3. Draw each box ourselves</b>Go through the boxes one by one. <code>box.xyxy[0]</code> holds the four corner numbers. <code>(0, 255, 0)</code> is green: OpenCV lists colours as blue, green, red.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\02_people_detection.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">5 boxes</b><div class="title">A picture you can read</div><span>The furniture is gone and nobody was lost.</span></div>
+        <div class="box warn"><b class="big">3 of 5</b><div class="title">Staff are people too</div><span>Three of the five boxes are staff. YOLO cannot tell a waiter from a guest.</span></div>
+      </div>
+      <div class="box evidence">
+        <img src="images/p1s2_double.jpg" width="680" height="520" alt="Close-up of the couple at the window table. The man has two boxes, one around his upper body and one around his whole body.">
+        <div><b class="big">One man, two boxes</b><span>Ten seconds later, at the window table. YOLO boxed his upper body and his whole body separately. It did the same to two tables in step 1.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">We can see the people, but we have no number.</p>
+          <p class="fix">In the next step we count the boxes and show the count on the video.</p>
+        </div>
+        <figure>
+          <img src="images/p1s2_problem.jpg" width="600" height="340" alt="Five people with green boxes and confidence labels, and no count anywhere on the picture.">
+          <figcaption>Five boxes. You have to count them yourself.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-3-people-counting.html">
+        <div><small>Next step</small><b>People counting</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

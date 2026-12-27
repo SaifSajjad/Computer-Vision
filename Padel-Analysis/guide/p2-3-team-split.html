@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Team split – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-3-team-split.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 2 · Step 3 of 5</p>
+      <h1>Team split</h1>
+      <p class="lead">Teammates always stand on the same side of the net. Players 1 and 2 are one team, 3 and 4 the other, and a player can only be found again on their own team’s side.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_2/03_team_split.py</li>
+        <li><b>Helper</b> utils/teams.py</li>
+        <li><b>New</b> TwoTeams, side_of()</li>
+        <li><b>On screen</b> Team A (orange), Team B (blue)</li>
+      </ul>
+
+      <a href="images/p2s3_teams.jpg"><img class="shot" src="images/p2s3_teams.jpg" width="1280" height="720" alt="0:40.5. The two far players are P1 and P2 in orange boxes, the two near players P3 and P4 in blue boxes. The mini map shows the same colours."></a>
+      <p class="caption">0:40.5. Team A (orange) on the far side, team B (blue) on the near side.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>9 → 0</b><span>names that jumped across the net</span></div>
+        <div class="box tile"><b>2 + 2</b><span>players per side, in every frame</span></div>
+        <div class="box tile"><b>0</b><span>shirt colours needed</span></div>
+        <div class="box tile"><b>62%</b><span>of points start with the teams on the other ends</span></div>
+      </div>
+
+      <h2 class="section">Why not shirt colour?</h2>
+      <p class="hint">The first idea was to split the teams by shirt colour. Then we looked at the four matches in the video.</p>
+      <div class="evidence">
+        <img src="images/p2s3_shirts.jpg" width="480" height="960" alt="Four rows of four players. Row 1, at 5:00: two dark and two white shirts. Row 2, at 9:20: two white, one black and one light blue. Rows 3 and 4, at 12:40 and 14:00: all four players in dark shirts.">
+        <div><b class="big">Two of four matches are easy</b><span>Matches 1 and 2 (top row): dark against white. Match 3 (second row): one team in white, but the other team’s two players wear different shirts, black and light blue. Match 4 (bottom rows): all four players in dark shirts, navy against black. Shirt colour would fail in half the video.</span></div>
+      </div>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">The side of the net</div><p class="what">Never wrong during a point</p><p class="why">Players do not cross the net. In every main-camera frame the two players on the far side are one team and the two near ones the other, whatever they wear.</p></div>
+        <div class="box switch"><div class="code-big">Already known</div><p class="what">From the top-down court</p><p class="why">Each player’s position is in metres. The net is at 10 m: less is the far side, more is the near side. No new measurement needed.</p></div>
+      </div>
+
+      <h2 class="section">How the teams are kept</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. At the start</div><p class="what">Far side: 1 and 2. Near side: 3 and 4</p><p class="why">Team A starts on the far side, team B on the near side. A third person on one side is not a player.</p></div>
+        <div class="box switch"><div class="code-big">2. Found again</div><p class="what">Only on their own team’s side</p><p class="why">A new track can only go to a missing player whose team is on that side. The other team’s missing players are not allowed.</p></div>
+        <div class="box switch"><div class="code-big">3. Never across</div><p class="what">A track on the wrong side is dropped</p><p class="why">If the tracker carries a number to someone on the other side of the net, that cannot be the same player, so the track is matched again.</p></div>
+      </div>
+
+      <h2 class="section">Measured on the whole video</h2>
+      <p class="hint">Both steps run over every main-camera frame of the 15 minute video.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th></th><th class="num">Step 2: Four players</th><th class="num">Step 3: Team split</th></tr></thead>
+          <tbody>
+            <tr><td>Names that jumped to the other side of the net</td><td class="num">9</td><td class="num"><b>0</b></td></tr>
+            <tr><td>Frames where a team’s two players stand on different sides</td><td class="num">numbers are not teams</td><td class="num"><b>0</b></td></tr>
+            <tr><td>Typical jump when a name is given after a cut</td><td class="num">4.0 m</td><td class="num">4.0 m</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">During a point the teams are now always right. After a cut the side is assumed to stay the same, so the jump after a cut does not improve. See below why.</p>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint"><code>FourPlayers</code> from step 2 got two small methods that the team version can change. Step 2 itself works as before.</p>
+      <div class="walk">
+        <pre><code><span class="k">def</span> first_place(self, position, free):
+    <span class="k">return</span> free[0] <span class="k">if</span> free <span class="k">else</span> None
+
+<span class="k">def</span> cost(self, player, position):
+    <span class="k">return</span> math.dist(self.position[player], position)</code></pre>
+        <div class="note"><b>1. utils/players.py: two hooks</b>Which empty place a new track takes at the start, and how unlikely it is that a new track is a given missing player. Step 2 uses these plain versions.</div>
+
+        <pre><code>TEAM_OF = {1: <span class="s">"A"</span>, 2: <span class="s">"A"</span>, 3: <span class="s">"B"</span>, 4: <span class="s">"B"</span>}
+
+<span class="k">def</span> side_of(position):
+    <span class="k">return</span> <span class="s">"far"</span> <span class="k">if</span> position[1] &lt; COURT_LENGTH / 2 <span class="k">else</span> <span class="s">"near"</span></code></pre>
+        <div class="note"><b>2. utils/teams.py: teams and sides</b>The team of each player number, and which half of the court a position in metres is on.</div>
+
+        <pre><code><span class="k">class</span> TwoTeams(FourPlayers):
+    <span class="k">def</span> cost(self, player, position):
+        <span class="k">if</span> side_of(position) != self.team_side[TEAM_OF[player]]:
+            <span class="k">return</span> NOT_ALLOWED
+        <span class="k">return</span> super().cost(player, position)</code></pre>
+        <div class="note"><b>3. TwoTeams</b>Everything from <code>FourPlayers</code>, with a new cost: a missing player on the other team’s side is not allowed at all. <code>first_place</code> is changed the same way, so places 1 and 2 go to the far side at the start.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\03_team_split.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Two teams</b><div class="title">Right during every point</div><span>Orange stays on one side and blue on the other. A name never jumps across the net.</span></div>
+        <div class="box warn"><b class="big">18 of 29</b><div class="title">Points with the teams on the other ends</div><span>In matches 1 to 3 the teams change ends between most highlight points. Step 3 keeps team A on the far side, so after those cuts both teams have the wrong names.</span></div>
+      </div>
+
+      <h2 class="section">Where it goes wrong</h2>
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">1:11.0 · before the cut</span>
+          <img src="images/p2s3_ends_before.jpg" width="1280" height="720" alt="1:11. Orange P1 and P2 are the dark-shirted pair at the far end, blue P3 and P4 the white pair at the near end.">
+          <div class="result">Orange (team A) is the <b>dark</b> pair, at the far end</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">1:16.7 · after the cut</span>
+          <img src="images/p2s3_ends_after.jpg" width="1280" height="720" alt="1:16.7. The teams have changed ends. The white pair is now at the far end and is labelled orange P1 and P2.">
+          <div class="result">The teams changed ends. Orange is now the <b>white</b> pair</div>
+          <span class="verdict off">Both teams named wrong</span>
+        </div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">After 62% of the cuts the teams have changed ends, and both teams get the wrong names.</p>
+          <p class="fix">It is now one yes-or-no question per cut: did the teams swap ends? Next we answer it by comparing what each pair looks like with what the teams looked like before the cut.</p>
+        </div>
+        <figure>
+          <img src="images/p2s3_ends_after.jpg" width="1280" height="720" alt="After the cut the white pair at the far end carries team A's orange colour, which belonged to the dark pair.">
+          <figcaption>Orange has moved from the dark pair to the white pair.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-4-change-of-ends.html">
+        <div><small>Next step</small><b>Change of ends</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

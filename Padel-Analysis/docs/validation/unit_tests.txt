@@ -1,0 +1,23 @@
+test_ball_short_gap_and_loss (test_core.CoreTests.test_ball_short_gap_and_loss) ... ok
+test_court_corners_map_to_metres (test_core.CoreTests.test_court_corners_map_to_metres) ... ok
+test_court_order_and_invalid_input (test_core.CoreTests.test_court_order_and_invalid_input) ... ok
+test_dataset_missing_does_not_create_output (test_core.CoreTests.test_dataset_missing_does_not_create_output) ... ok
+test_dataset_remap_and_portable_yaml (test_core.CoreTests.test_dataset_remap_and_portable_yaml) ... ok
+test_empty_shirt_crop (test_core.CoreTests.test_empty_shirt_crop) ... ok
+test_match_boundary_preserves_first_hit (test_core.CoreTests.test_match_boundary_preserves_first_hit) ... ok
+test_missing_player_reassignment (test_core.CoreTests.test_missing_player_reassignment) ... ok
+test_new_point_reset_is_delayed (test_core.CoreTests.test_new_point_reset_is_delayed) ... ok
+test_overlap (test_core.CoreTests.test_overlap) ... ok
+test_rally_end (test_core.CoreTests.test_rally_end) ... ok
+test_reference_similarity (test_core.CoreTests.test_reference_similarity) ... ok
+test_regions_and_rope_boundaries (test_core.CoreTests.test_regions_and_rope_boundaries) ... ok
+test_sound_hit_with_no_nearby_players (test_core.CoreTests.test_sound_hit_with_no_nearby_players) ... ok
+test_speed_timebase_and_glitch (test_core.CoreTests.test_speed_timebase_and_glitch) ... ok
+test_team_constraints (test_core.CoreTests.test_team_constraints) ... ok
+test_unsettled_observations_are_not_counted (test_core.CoreTests.test_unsettled_observations_are_not_counted) ... ok
+test_video_without_audio_uses_ball_path (test_core.CoreTests.test_video_without_audio_uses_ball_path) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.216s
+
+OK

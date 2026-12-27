@@ -1,0 +1,8 @@
+{
+  "device": "cpu",
+  "headless": true,
+  "frame_limit": 1100,
+  "frames_read": 1100,
+  "frames_rendered": 1100,
+  "elapsed_seconds": 220.294
+}

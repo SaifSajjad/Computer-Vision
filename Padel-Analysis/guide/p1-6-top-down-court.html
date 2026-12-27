@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top-down court – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-6-top-down-court.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 6</p>
+
+      <p class="eyebrow">Phase 1 · Step 6 of 6</p>
+      <h1>Top-down court</h1>
+      <p class="lead">Turn the four clicked corners into a map from pixels to metres, and show every player as a dot on a small court seen from above. Only on main-camera frames.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/06_top_down_court.py</li>
+        <li><b>Helper</b> utils/top_down.py</li>
+        <li><b>New</b> cv2.getPerspectiveTransform, cv2.perspectiveTransform</li>
+        <li><b>Uses</b> court_points.json</li>
+      </ul>
+
+      <a href="images/p1s6_minimap.jpg"><img class="shot" src="images/p1s6_minimap.jpg" width="1280" height="720" alt="The main camera at 13:58 with four green player boxes. In the top right corner a small blue court seen from above shows four green dots: two just past the far service line, two near the near service line, each on the same side as in the video."></a>
+      <p class="caption">13:58. The mini map in the top right: same four players, seen from above.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>4</b><span>corners, already clicked in step 2</span></div>
+        <div class="box tile hot"><b>10 × 20 m</b><span>the court the corners are mapped to</span></div>
+        <div class="box tile"><b>1</b><span>matrix, worked out once</span></div>
+        <div class="box tile"><b>0</b><span>mini maps on close-ups and replays</span></div>
+      </div>
+
+      <h2 class="section">Why pixels are not metres</h2>
+      <p class="hint">The camera looks down at the court at an angle, so the far end is squeezed. The same 10 metres is 464 pixels wide at the far end and 981 at the near end.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Way</th><th>How</th><th>Where it puts the net (10 m)</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr><td>Straight-line scaling</td><td>Far edge = 0 m, near edge = 20 m, evenly in between</td><td>y = 417, the middle of the picture</td><td><span class="verdict off">3.6 m out at the net</span></td></tr>
+            <tr class="chosen"><td>Homography</td><td>A perspective map worked out from the 4 corners</td><td>y = 342, the foot of the real net</td><td><span class="verdict ok">Used here</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">Straight line against homography</span>
+          <img src="images/p1s6_straight.jpg" width="1280" height="720" alt="The court with two lines across it. A red line through the middle of the picture, well in front of the net, marked straight-line guess. A magenta line at the foot of the net, marked homography.">
+          <div class="result">Red: where straight scaling thinks 10 m is. Magenta: the homography.</div>
+          <span class="verdict off">The middle of the picture is 13.6 m, not 10 m</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">The check: real lines drawn back</span>
+          <img src="images/p1s6_check.jpg" width="1280" height="720" alt="The court with four magenta lines drawn from real court measurements: the net, the two service lines and the centre line. Each one sits on the painted line or the foot of the net.">
+          <div class="result">The net, both service lines and the centre line, drawn from their real positions in metres.</div>
+          <span class="verdict ok">They sit on the painted lines</span>
+        </div>
+      </div>
+      <p class="caption">The check works backwards: take a line we know in metres (the service line is 3.05 m from the back wall), turn it into pixels with the inverse matrix, and draw it. If the corners were clicked well, it lands on the line painted on the court.</p>
+
+      <h2 class="section">The whole picture, seen from above</h2>
+      <p class="hint">The same matrix can bend every pixel of the frame, not just the feet. This is not in the script, but it shows what the matrix does.</p>
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">The broadcast</span>
+          <img src="images/p1s6_source.jpg" width="1280" height="720" alt="The main camera at 13:58 with the yellow court outline.">
+          <div class="result">The court is a slanted shape, squeezed at the far end.</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">Warped with the matrix</span>
+          <img class="tall" src="images/p1s6_warped.jpg" width="360" height="660" alt="The same frame warped to a view from above. The court floor is a straight rectangle with straight service lines and centre line. The net and the four players are stretched long and thin, pointing away from the camera.">
+          <div class="result">The floor is a true rectangle. The net and the players are smeared.</div>
+          <span class="verdict ok">The floor maps right, standing things do not</span>
+        </div>
+      </div>
+      <p class="caption">The lines on the floor come out straight and square, so the matrix is right for the floor. The players and the net stand up from the floor, so they are stretched away from the camera. That is why only the feet go on the mini map.</p>
+      <pre><code>top_down = cv2.warpPerspective(frame, scale @ matrix, (360, 660))</code></pre>
+      <p class="caption"><code>scale</code> turns metres into pixels (30 per metre, plus a 1 m border), so the picture is big enough to see.</p>
+
+      <h2 class="section">How the homography works</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Four pairs</div><p class="what">Pixel and metres for each corner</p><p class="why">Far left is (405, 210) in the picture and (0, 0) on the court. Near right is (1134, 626) and (10, 20). And so on.</p></div>
+        <div class="box switch"><div class="code-big">2. One matrix</div><p class="what">cv2.getPerspectiveTransform</p><p class="why">Four pairs are exactly enough to work out a 3 × 3 matrix that maps the whole floor. Done once, before the loop.</p></div>
+        <div class="box switch"><div class="code-big">3. Any point</div><p class="what">cv2.perspectiveTransform</p><p class="why">Give it the feet of a player in pixels, get back metres: from the left wall and from the far wall.</p></div>
+      </div>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Feet, again</div><p class="what">Only points on the floor are right</p><p class="why">The map is for the floor. A player’s head is 1.8 m above it and would land metres too far away. The feet from step 3 touch the floor, so they map correctly.</p></div>
+        <div class="box switch"><div class="code-big">Only on the main camera</div><p class="what">The step 5 check decides</p><p class="why">The matrix belongs to the main camera’s view. On a close-up it would map nonsense, so the mini map is drawn only inside the court view branch.</p></div>
+      </div>
+
+      <h2 class="section">The code in four pieces</h2>
+      <p class="hint">Three functions in <code>utils/top_down.py</code>, and a few lines in the step 5 script.</p>
+      <div class="walk">
+        <pre><code>pixels = np.float32([court[<span class="s">"far left"</span>], court[<span class="s">"far right"</span>],
+                     court[<span class="s">"near right"</span>], court[<span class="s">"near left"</span>]])
+metres = np.float32([[0, 0], [10, 0], [10, 20], [0, 20]])
+<span class="k">return</span> cv2.getPerspectiveTransform(pixels, metres)</code></pre>
+        <div class="note"><b>1. court_matrix()</b>The four corners in pixels, and the same four corners in metres, in the same order. OpenCV works out the matrix between them.</div>
+
+        <pre><code>x, y = cv2.perspectiveTransform(np.float32([[point]]),
+                                matrix)[0, 0]
+<span class="k">return</span> float(x), float(y)</code></pre>
+        <div class="note"><b>2. to_metres()</b><code>perspectiveTransform</code> works on lists of points, so one point is wrapped in two lists and unwrapped again with <code>[0, 0]</code>.</div>
+
+        <pre><code>cv2.rectangle(frame, to_map(0, 0),
+              to_map(COURT_WIDTH, COURT_LENGTH), MAP_COLOR, -1)
+cv2.line(frame, to_map(0, COURT_LENGTH / 2),
+         to_map(COURT_WIDTH, COURT_LENGTH / 2), LINE_COLOR, 2)
+...
+<span class="k">for</span> x, y <span class="k">in</span> positions:
+    cv2.circle(frame, to_map(x, y), 6, DOT_COLOR, -1)</code></pre>
+        <div class="note"><b>3. draw_minimap()</b>14 pixels per metre: the court becomes 140 × 280 pixels in the top right corner. The net and service lines are drawn from their real positions, then one dot per player.</div>
+
+        <pre><code>matrix = court_matrix(court)        <span class="c"># once, before the loop</span>
+...
+<span class="k">if</span> is_on_court(court, feet):
+    positions.append(to_metres(matrix, feet))
+...
+draw_minimap(frame, positions)      <span class="c"># court view only</span></code></pre>
+        <div class="note"><b>4. The script</b>Each player’s feet are turned into metres as they are counted. The mini map is drawn in the court view branch, so close-ups get none.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\06_top_down_court.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Metres</b><div class="title">Real positions on the court</div><span>Near players by the near service line at 17 to 18 m, far players just past the far one at about 4.7 m. From here, distances and heatmaps are possible.</span></div>
+        <div class="box warn"><b class="big">4 dots</b><div class="title">All the same colour</div><span>The map shows where four players are, not who they are.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Four identical dots. Which one is which player?</p>
+          <p class="fix">Every frame is detected on its own, so nothing links a dot to the same dot a moment later. Phase 2 starts by tracking the players, so each one keeps a number.</p>
+        </div>
+        <figure>
+          <img src="images/p1s6_problem.jpg" width="388" height="364" alt="Two mini maps side by side, at 0:40 and 0:42 in the same rally. Each shows four identical green dots in different places.">
+          <figcaption>Two seconds apart. Who went where?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-1-player-tracking.html">
+        <div><small>End of Phase 1 · next: Phase 2, Who is who</small><b>Player tracking</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

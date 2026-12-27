@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course map – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="index.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <section class="overview" id="overview">
+      <p class="eyebrow">Course map</p>
+      <h1>Padel Analysis</h1>
+      <p class="lead">From a TV broadcast of a padel match to players found on court, told apart after every camera cut, turned into player stats, and joined by the ball: its path, every hit and every rally, live on one screen.</p>
+
+      <div class="map map4">
+        <div class="box phase free">
+          <div class="number">Phase 1</div>
+          <div class="title"><a href="phase-1.html">Basics</a></div>
+          <ol>
+            <li><a href="p1-1-people-detection.html">People detection</a></li>
+            <li><a href="p1-2-court-points.html">Court points</a></li>
+            <li><a href="p1-3-players-only.html">Players only</a></li>
+            <li><a href="p1-4-remove-duplicates.html">Remove duplicates</a></li>
+            <li><a href="p1-5-court-view-check.html">Court view check</a></li>
+            <li><a href="p1-6-top-down-court.html">Top-down court</a></li>
+          </ol>
+        </div>
+
+        <div class="box phase free">
+          <div class="number">Phase 2</div>
+          <div class="title"><a href="phase-2.html">Who is who</a></div>
+          <ol>
+            <li><a href="p2-1-player-tracking.html">Player tracking</a></li>
+            <li><a href="p2-2-four-players.html">Four players</a></li>
+            <li><a href="p2-3-team-split.html">Team split</a></li>
+            <li><a href="p2-4-change-of-ends.html">Change of ends</a></li>
+            <li><a href="p2-5-appearance-fingerprint.html">Appearance fingerprint</a></li>
+          </ol>
+        </div>
+
+        <div class="box phase free">
+          <div class="number">Phase 3</div>
+          <div class="title"><a href="phase-3.html">Player stats</a></div>
+          <ol>
+            <li><a href="p3-1-distance-covered.html">Distance covered</a></li>
+            <li><a href="p3-2-speed.html">Speed</a></li>
+            <li><a href="p3-3-heatmaps.html">Heatmaps</a></li>
+            <li><a href="p3-4-net-or-back.html">Net or back court</a></li>
+            <li><a href="p3-5-court-regions.html">Court regions</a></li>
+            <li><a href="p3-6-rope.html">The rope</a></li>
+            <li><a href="p3-7-stats-dashboard.html">Stats dashboard</a></li>
+          </ol>
+        </div>
+
+        <div class="box phase free">
+          <div class="number">Phase 4</div>
+          <div class="title"><a href="phase-4.html">Advanced stats</a></div>
+          <ol>
+            <li><a href="p4-1-train-ball-model.html">Train a ball model</a></li>
+            <li><a href="p4-2-ball-yolo.html">Our ball model</a></li>
+            <li><a href="p4-3-ball-path.html">Ball path</a></li>
+            <li><a href="p4-4-hit-detection.html">Hit detection</a></li>
+            <li><a href="p4-5-rally-start-end.html">Rally start and end</a></li>
+            <li><a href="p4-6-full-dashboard.html">Full dashboard</a></li>
+            <li><a href="p4-7-broadcast-view.html">Broadcast view</a></li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="map-legend">
+        <span><i class="free"></i>Built, with a page</span>
+        <span>Each step is the one before it plus one new idea.</span>
+      </div>
+
+      <div class="tiles">
+        <div class="box tile"><b>15 min</b><span>highlights video, 720p</span></div>
+        <div class="box tile"><b>1 court</b><span>Milano P1, several matches</span></div>
+        <div class="box tile hot"><b>567 / 900</b><span>seconds show the main court camera</span></div>
+        <div class="box tile"><b>yolo11n</b><span>for the people, and our own yolo11n for the ball</span></div>
+      </div>
+
+      <a class="box next" href="overview.html">
+        <div><small>Course at a glance</small><b>See every step with its result and its problem</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+      <a class="box next" href="p1-1-people-detection.html">
+        <div><small>Start here</small><b>Step 1: People detection</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </section>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

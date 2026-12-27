@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+*.pyc
+models/
+videos/
+*.pt
+*.db
+.env

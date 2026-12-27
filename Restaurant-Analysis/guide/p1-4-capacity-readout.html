@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capacity readout – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-4-capacity-readout.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 4</p>
+
+      <p class="eyebrow">Phase 1 · Step 4 of 4</p>
+      <h1>Capacity readout</h1>
+      <p class="lead">Show the count against the number of seats, as a percentage and a bar.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/04_capacity_readout.py</li>
+        <li><b>New</b> TOTAL_SEATS = 24</li>
+        <li><b>New</b> a fill bar</li>
+      </ul>
+
+      <a href="images/p1s4_capacity.jpg"><img class="shot" src="images/p1s4_capacity.jpg" width="1280" height="720" alt="The frame with a panel reading 5 / 24 seats, 21% full, and a green bar about a fifth full."></a>
+      <p class="caption">The panel now reads like something a manager would glance at.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>24</b><span>seats: 6 tables of 4</span></div>
+        <div class="box tile hot"><b>21%</b><span>full at this moment</span></div>
+        <div class="box tile"><b>1</b><span>new setting to change</span></div>
+        <div class="box tile"><b>2</b><span>rectangles make the bar</span></div>
+      </div>
+
+      <h2 class="section">The sum</h2>
+      <p class="hint">Divide the people by the seats, then turn it into a percentage.</p>
+      <div class="box formula">
+        <div class="term"><b>5</b><span>people</span></div>
+        <span class="op">÷</span>
+        <div class="term"><b>24</b><span>seats</span></div>
+        <span class="op">×</span>
+        <div class="term"><b>100</b><span>&nbsp;</span></div>
+        <span class="op">=</span>
+        <div class="term answer"><b>21%</b><span>full</span></div>
+      </div>
+
+      <h2 class="section">Three moments in the clip</h2>
+      <div class="cards3">
+        <div class="box pic-card">
+          <span class="when">3 seconds</span>
+          <img src="images/p1_moment_100.jpg" width="480" height="270" alt="Two staff members in an empty dining room.">
+          <div class="fullness" aria-hidden="true"><i style="width:8%"></i></div>
+          <div class="result"><b>2 / 24</b> seats · <b>8%</b> full</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">8 seconds</span>
+          <img src="images/p1_moment_250.jpg" width="480" height="270" alt="Three staff members and a couple walking in.">
+          <div class="fullness" aria-hidden="true"><i style="width:21%"></i></div>
+          <div class="result"><b>5 / 24</b> seats · <b>21%</b> full</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">42 seconds</span>
+          <img src="images/p1_moment_1250.jpg" width="480" height="270" alt="Six guests seated at two tables.">
+          <div class="fullness" aria-hidden="true"><i style="width:29%"></i></div>
+          <div class="result"><b>7 / 24</b> seats · <b>29%</b> full</div>
+        </div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">Only what changed from step 3.</p>
+
+      <div class="walk">
+        <pre><code>TOTAL_SEATS = 24  <span class="c"># 6 tables x 4 chairs</span></code></pre>
+        <div class="note"><b>1. One setting</b>Change this number for a different restaurant.</div>
+
+        <pre><code>percent_full = min(people_count / TOTAL_SEATS, 1.0) * 100</code></pre>
+        <div class="note"><b>2. The sum</b><code>min(..., 1.0)</code> stops it going past 100% if more people are counted than there are seats.</div>
+
+        <pre><code>bar_x1, bar_y1, bar_x2, bar_y2 = 20, 62, 420, 82
+fill_x2 = bar_x1 + int((bar_x2 - bar_x1) * percent_full / 100)
+cv2.rectangle(frame, (bar_x1, bar_y1), (fill_x2, bar_y2), (0, 200, 0), -1)
+cv2.rectangle(frame, (bar_x1, bar_y1), (bar_x2, bar_y2), (255, 255, 255), 1)</code></pre>
+        <div class="note"><b>3. The bar</b>Two rectangles: a filled green one whose width follows the percentage, and a thin white outline for the full length.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\04_capacity_readout.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box warn"><b class="big">0 seated</b><div class="title">Yet it says 5 seats taken</div><span>At 8 seconds the five people are three staff and a couple still walking in. Nobody is at a table.</span></div>
+        <div class="box warn"><b class="big">29%, not 25%</b><div class="title">Doubled boxes inflate it</div><span>At 42 seconds six guests are seated, but one has two boxes, so the script counts seven.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">It counts everyone in the room, not guests at tables.</p>
+          <p class="fix">Phase 2 fixes that: remove doubled boxes, mark where the tables are, and ignore people who are standing.</p>
+        </div>
+        <figure>
+          <img src="images/p1s4_problem.jpg" width="1000" height="400" alt="The panel reads 5 / 24 seats, 21% full, while all five people in the picture are standing: three staff and a couple walking in.">
+          <figcaption>"5 seats" taken, and nobody is sitting.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-1-remove-duplicates.html">
+        <div><small>Next: Phase 2</small><b>Remove duplicates</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

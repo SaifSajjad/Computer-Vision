@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Occupancy timer – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-3-occupancy-timer.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 2 · Step 3 of 7</p>
+      <h1>Occupancy timer</h1>
+      <p class="lead">A table turns red only after someone has been there for 3 seconds.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_2/03_occupancy_timer.py</li>
+        <li><b>New</b> OCCUPY_SECONDS = 3</li>
+        <li><b>New</b> FREE_SECONDS = 2</li>
+        <li><b>Model</b> yolo11m.pt</li>
+      </ul>
+
+      <a href="images/p2s3_1250.jpg"><img class="shot" src="images/p2s3_1250.jpg" width="1280" height="720" alt="Two red tables with guests and four green tables. The panel reads Occupied: 2 / 6."></a>
+      <p class="caption">The same picture as before, but the colours no longer flicker.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>3 s</b><span>before a table turns red</span></div>
+        <div class="box tile"><b>2 s</b><span>empty before it turns green</span></div>
+        <div class="box tile hot"><b>30 → 4</b><span>colour changes in the clip</span></div>
+        <div class="box tile"><b>0</b><span>tables turn red for a walk-past</span></div>
+      </div>
+
+      <h2 class="section">Walking past is not sitting</h2>
+      <p class="hint">Two moments from the clip. On the left step 2, on the right this step. Only the tables with seated guests should be red.</p>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">9 seconds · step 2</span>
+          <img src="images/p2s3_couple_before.jpg" width="1280" height="720" alt="Step 2 at 9 seconds. The couple is still walking through the room, and Table 3 next to them is already red. The panel reads Occupied: 2 / 6.">
+          <div class="result">The couple is still <b>walking</b>, and Table 3 is already red</div>
+          <span class="verdict off">Red too early</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">9 seconds · with the wait</span>
+          <img src="images/p2s3_couple_after.jpg" width="1280" height="720" alt="This step at the same moment. The couple is walking and Table 3 is green. The panel reads Occupied: 1 / 6.">
+          <div class="result">Table 3 stays <b>green</b> until they have been there 3 seconds</div>
+          <span class="verdict ok">Fixed</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">32 seconds · step 2</span>
+          <img src="images/p2s3_friends_before.jpg" width="1280" height="720" alt="Step 2 at 32 seconds. Four friends walk between the tables, and Tables 1, 2 and 5 are red although nobody sits at them. The panel reads Occupied: 4 / 6.">
+          <div class="result">Four friends walk past, and Tables <b>1, 2 and 5</b> turn red</div>
+          <span class="verdict off">4 / 6, really 1</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">32 seconds · with the wait</span>
+          <img src="images/p2s3_friends_after.jpg" width="1280" height="720" alt="This step at the same moment. The four friends walk between the tables and only the couple's table is red. The panel reads Occupied: 1 / 6.">
+          <div class="result">Only the couple’s table is red: <b>1 / 6</b></div>
+          <span class="verdict ok">Fixed</span>
+        </div>
+      </div>
+      <p class="caption">Table 1 is red in both pictures at 9 seconds. That is the staff member wiping it, and the wait does not fix it. See the next problem at the bottom of this page.</p>
+
+      <h2 class="section">Two waiting times</h2>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">OCCUPY_SECONDS = 3</div><p class="what">Wait before red</p><p class="why">Walking past a table takes a second or two. That is now too short to count.</p></div>
+        <div class="box switch"><div class="code-big">FREE_SECONDS = 2</div><p class="what">Wait before green</p><p class="why">YOLO loses a seated guest for a few frames now and then. That is too short to free the table.</p></div>
+      </div>
+
+      <h2 class="section">Time is counted in frames</h2>
+      <p class="hint">The video has 30 frames every second, so counting frames is counting time.</p>
+
+      <div class="box formula">
+        <div class="term"><b>3</b><span>seconds</span></div>
+        <span class="op">×</span>
+        <div class="term"><b>30</b><span>frames per second</span></div>
+        <span class="op">=</span>
+        <div class="term answer"><b>90</b><span>frames with someone there</span></div>
+      </div>
+
+      <h2 class="section">Before and after</h2>
+      <p class="hint">The same clip, with and without the waits.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Step 2: red for</th><th>Step 3: red</th><th>Colour changes</th></tr></thead>
+          <tbody>
+            <tr><td>Table 1</td><td>12 s, on and off</td><td><b>4 s to 14 s</b></td><td>10 → 2</td></tr>
+            <tr><td>Table 2</td><td>4 s, on and off</td><td>Never</td><td>8 → 0</td></tr>
+            <tr><td>Table 3</td><td>34 s</td><td>13 s to the end</td><td>5 → 1</td></tr>
+            <tr><td>Table 4</td><td>11 s</td><td>35 s to the end</td><td>3 → 1</td></tr>
+            <tr><td>Table 5</td><td>0.3 s</td><td>Never</td><td>4 → 0</td></tr>
+            <tr><td>Table 6</td><td>0 s</td><td>Never</td><td>0 → 0</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">Only what changed from step 2.</p>
+
+      <div class="walk">
+        <pre><code>fps = cap.get(cv2.CAP_PROP_FPS)
+occupy_frames = OCCUPY_SECONDS * fps
+free_frames = FREE_SECONDS * fps
+
+present_frames = {name: 0 for name in tables}
+empty_frames = {name: 0 for name in tables}</code></pre>
+        <div class="note"><b>1. Two counters per table</b>Frames with someone there, and frames in a row with nobody there.</div>
+
+        <pre><code>if someone_here:
+    present_frames[name] += 1
+    empty_frames[name] = 0
+else:
+    empty_frames[name] += 1
+    if empty_frames[name] &gt; free_frames:
+        present_frames[name] = 0</code></pre>
+        <div class="note"><b>2. Count</b>A short gap changes nothing. Only after 2 empty seconds do we forget the table and start from zero.</div>
+
+        <pre><code>if present_frames[name] &gt;= occupy_frames:
+    occupied_count += 1
+    colors[name] = RED
+else:
+    colors[name] = GREEN</code></pre>
+        <div class="note"><b>3. Decide</b>Red only once the counter has reached 90 frames.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\03_occupancy_timer.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">30 → 4</b><div class="title">Colour changes in the clip</div><span>Tables 2 and 5 never turn red again for someone walking past.</span></div>
+        <div class="box warn"><b class="big">10 s</b><div class="title">Table 1 is still red with no guests</div><span>The staff member wiped it for longer than 3 seconds, so the wait did not help.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">A waiter who stays long enough still looks like a guest.</p>
+          <p class="fix">Next we find out who is standing, and ignore them.</p>
+        </div>
+        <figure>
+          <img src="images/p2s3_300.jpg" width="1280" height="720" alt="Table 1 is red and the panel reads Occupied: 1 / 6. The only person at the table is a staff member standing next to it.">
+          <figcaption>Table 1 is red. The only person there is staff.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-4-standing-filter.html">
+        <div><small>Next step</small><b>Standing filter</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

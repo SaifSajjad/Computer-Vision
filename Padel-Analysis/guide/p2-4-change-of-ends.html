@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Change of ends – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-4-change-of-ends.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 4</p>
+
+      <p class="eyebrow">Phase 2 · Step 4 of 5</p>
+      <h1>Change of ends</h1>
+      <p class="lead">Team A stays Team A for the whole match. After every cut, compare the shirt colour of the two pairs with what each team has worn so far, and swap the ends if they match the other way round.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_2/04_change_of_ends.py</li>
+        <li><b>Helper</b> utils/teams.py</li>
+        <li><b>New</b> shirt_color(), TeamsThatChangeEnds</li>
+        <li><b>New</b> new point, new match</li>
+      </ul>
+
+      <div class="cards3">
+        <div class="box pic-card">
+          <span class="when">1:11.0 · before the cut</span>
+          <img src="images/p2s4_before.jpg" width="1280" height="720" alt="1:11. Team A in orange, the dark pair, at the far end. Team B in blue, the white pair, at the near end.">
+          <div class="result">Team A is the <b>dark</b> pair, far end</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">1:16.7 · the first frames back</span>
+          <img src="images/p2s4_checking.jpg" width="1280" height="720" alt="1:16.7. Grey boxes and the text checking ends. The white pair is now at the far end.">
+          <div class="result">Grey boxes: <b>checking ends</b></div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">1:18.4 · decided</span>
+          <img src="images/p2s4_after.jpg" width="1280" height="720" alt="1:18.4. Team A in orange is now the dark pair at the near end, Team B in blue the white pair at the far end. The text reads teams changed ends.">
+          <div class="result">Team A is still the <b>dark</b> pair, now at the near end</div>
+          <span class="verdict ok">Teams changed ends</span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>37 / 37</b><span>points with the teams named right</span></div>
+        <div class="box tile"><b>21</b><span>real changes of ends, all found</span></div>
+        <div class="box tile"><b>0.44 s</b><span>typical wait before deciding</span></div>
+        <div class="box tile"><b>4</b><span>new matches, found by the long break before them</span></div>
+      </div>
+
+      <h2 class="section">One question per cut</h2>
+      <p class="hint">After step 3 the teams are always right during a point. Only one thing is unknown after a cut: are the teams at the same ends as before, or did they swap?</p>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Learn</div><p class="what">During play</p><p class="why">Every frame with two players on each side, add the far pair’s and the near pair’s shirt colour to their team’s list.</p></div>
+        <div class="box switch"><div class="code-big">2. Check</div><p class="what">The first 10 frames after a cut</p><p class="why">Average the shirt colour of each pair. Boxes are grey until the check is done.</p></div>
+        <div class="box switch"><div class="code-big">3. Decide</div><p class="what">Stay or swap?</p><p class="why">Add up how far each pair is from the team that was on its side. If the sum is smaller the other way round, the teams changed ends.</p></div>
+      </div>
+
+      <h2 class="section">Which colour, measured</h2>
+      <p class="hint">We marked by eye which end each team was at in all 41 points. The first point of each match has nothing to compare with, which leaves 37 decisions.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>What is compared</th><th class="num">Right (of 37)</th></tr></thead>
+          <tbody>
+            <tr><td>Colour histogram of the whole body, mistakes carried forward</td><td class="num">28</td></tr>
+            <tr><td>Colour histogram of the whole body, history always right</td><td class="num">35</td></tr>
+            <tr><td>Average shirt colour, the script’s first version</td><td class="num">34</td></tr>
+            <tr class="chosen"><td>Average shirt colour, court drawn after reading the colours</td><td class="num">37</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Why the shirt</div><p class="what">The whole body is mostly the same for everyone</p><p class="why">Skin, legs, shoes and the glass behind look alike for all four players. The shirt is where the teams differ, even navy against black in the last match: lightness about 85 against 57.</p></div>
+        <div class="box switch"><div class="code-big">Why the pair</div><p class="what">Teammates do not always match</p><p class="why">In match 3 one team plays in black and light blue. The average of the two shirts is still one colour per team, and different from the other team’s.</p></div>
+      </div>
+
+      <h2 class="section">The bug: drawing before reading</h2>
+      <div class="evidence">
+        <img src="images/p2s4_yellow.jpg" width="652" height="595" alt="A far player in a black shirt, shown twice. Left: the shirt area, a magenta box, is black. Right: the yellow court outline runs straight through the shirt area.">
+        <div><b class="big">A yellow stripe on every far shirt</b><span>The first version drew the court outline on the frame and then read the shirt colours. The far baseline runs through the far players’ shirts, so team colours came out yellow and 3 of the 37 decisions in the last match were wrong. Read colours from the frame first, draw last.</span></div>
+      </div>
+
+      <h2 class="section">New point or new match?</h2>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">New point</div><p class="what">The main camera comes back</p><p class="why">Between points the broadcast shows close-ups and replays for 1 to 11 seconds. Every player is missing until found again, and the ends are checked.</p></div>
+        <div class="box switch"><div class="code-big">New match</div><p class="what">Away for more than 13 seconds</p><p class="why">Before a new match there is a celebration and a logo, 15 to 25 seconds. New players: start again, with Team A as the far pair.</p></div>
+      </div>
+
+      <h2 class="section">The code in four pieces</h2>
+      <div class="walk">
+        <pre><code><span class="k">def</span> shirt_color(frame, box):
+    shirt = frame[y1 + int(0.18 * h): y1 + int(0.45 * h),
+                  x1 + int(0.25 * w): x1 + int(0.75 * w)]
+    ...
+    lab = cv2.cvtColor(shirt, cv2.COLOR_BGR2LAB)[~court_blue]
+    <span class="k">return</span> lab.mean(axis=0)</code></pre>
+        <div class="note"><b>1. shirt_color()</b>The middle of the upper body, without the court blue that shows between arm and body. LAB keeps lightness (L) apart from colour (a, b).</div>
+
+        <pre><code>far_look = np.mean(self.colors[far_team], axis=0)
+near_look = np.mean(self.colors[near_team], axis=0)
+stay = (np.linalg.norm(far - far_look)
+        + np.linalg.norm(near - near_look))
+change = (np.linalg.norm(far - near_look)
+          + np.linalg.norm(near - far_look))
+<span class="k">if</span> change &lt; stay:
+    self._change_ends()</code></pre>
+        <div class="note"><b>2. see_pairs(): decide</b>Two ways to pair up the two pairs with the two teams. Whichever fits better wins.</div>
+
+        <pre><code>self.team_side = {<span class="s">"A"</span>: self.team_side[<span class="s">"B"</span>],
+                  <span class="s">"B"</span>: self.team_side[<span class="s">"A"</span>]}
+self.position = {SWAP_ENDS[p]: v
+                 <span class="k">for</span> p, v <span class="k">in</span> self.position.items()}</code></pre>
+        <div class="note"><b>3. _change_ends()</b>The teams swap sides, and the players found so far swap numbers: 1 becomes 3, 2 becomes 4.</div>
+
+        <pre><code><span class="k">if</span> frames_away &gt; 0:
+    <span class="k">if</span> frames_away &gt; NEW_MATCH_SECONDS * fps:
+        players = TeamsThatChangeEnds()
+    <span class="k">else</span>:
+        players.new_point()
+    frames_away = 0</code></pre>
+        <div class="note"><b>4. The script</b>Count how long the main camera has been away. When it comes back: a new point, or after a long break a new match.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\04_change_of_ends.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Team A stays A</b><div class="title">Through every change of ends</div><span>The colours follow the players, not the side of the court.</span></div>
+        <div class="box warn"><b class="big">P1 or P2?</b><div class="title">Inside a team it is still a guess</div><span>After a cut, the two players of a team are told apart only by where they were last seen.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">The teams are right, but inside a team the two names can swap after a cut.</p>
+          <p class="fix">Next every player learns what they look like and which half of their end they play on, and both clues vote on the names.</p>
+        </div>
+        <figure>
+          <img src="images/p2s4_after.jpg" width="1280" height="720" alt="After a change of ends, Team A at the near end. Which of the two is P1 and which P2 comes only from their last positions.">
+          <figcaption>Team A is right. Is P1 the right one?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-5-appearance-fingerprint.html">
+        <div><small>Next step</small><b>Appearance fingerprint</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

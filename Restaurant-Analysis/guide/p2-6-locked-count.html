@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locked count – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-6-locked-count.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 6</p>
+
+      <p class="eyebrow">Phase 2 · Step 6 of 7</p>
+      <h1>Locked count</h1>
+      <p class="lead">Stop the number from flickering: take the most common recent count, then make it hard to lower.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_2/06_locked_count.py</li>
+        <li><b>Helper</b> utils/locked_count.py</li>
+        <li><b>New</b> UP_SECONDS = 2</li>
+        <li><b>New</b> DOWN_SECONDS = 10</li>
+      </ul>
+
+      <a href="images/p2s6_1250.jpg"><img class="shot" src="images/p2s6_1250.jpg" width="1280" height="720" alt="The group's table shows 4 and the couple's table shows 2. The panel reads Guests: 6 / 24 seats."></a>
+      <p class="caption">It looks like the last step. The difference is that the 4 now stays a 4.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>2 s</b><span>for a count to go up</span></div>
+        <div class="box tile"><b>10 s</b><span>for a count to go down</span></div>
+        <div class="box tile hot"><b>4</b><span>at the group’s table, to the last frame</span></div>
+        <div class="box tile"><b>0</b><span>again when the table is free</span></div>
+      </div>
+
+      <h2 class="section">The count flickers</h2>
+      <p class="hint">The same moment, 43 seconds in. Four guests sit at the round table in both pictures.</p>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">Step 5</span>
+          <img src="images/p2s5_drop.jpg" width="1280" height="720" alt="Step 5: four guests sit at the round table but the number on it is 3. The panel reads Guests: 5 / 24 seats.">
+          <div class="result">YOLO misses one guest, so the table says <b>3</b></div>
+          <span class="verdict off">28 changes in 9 seconds</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">With the locked count</span>
+          <img src="images/p2s6_same_moment.jpg" width="1280" height="720" alt="This step at the same moment: the number on the round table is 4 and the panel reads Guests: 6 / 24 seats.">
+          <div class="result">The guest is still missed, but the table keeps its <b>4</b></div>
+          <span class="verdict ok">4 from start to end</span>
+        </div>
+      </div>
+
+      <h2 class="section">Stage 1: the most common count</h2>
+      <p class="hint">Do not trust one frame. Look at the last 2 seconds of counts and show the one that appears most often.</p>
+
+      <div class="box formula">
+        <div class="term"><b>4 4 3 4 4 3 4 4</b><span>the last counts</span></div>
+        <span class="op">→</span>
+        <div class="term answer"><b>4</b><span>shown on the table</span></div>
+      </div>
+      <div class="notice">
+        <div class="box good"><b class="big">Short misses</b><div class="title">Gone</div><span>A guest missed for a few frames no longer changes the number.</span></div>
+        <div class="box warn"><b class="big">Long misses</b><div class="title">Still get through</div><span>Near the end of the clip one guest is missed for about a second. With this stage alone, the table still dropped to 3.</span></div>
+      </div>
+
+      <h2 class="section">Stage 2: lock it</h2>
+      <p class="hint">YOLO often misses a sitting guest, but almost never invents one. So a higher count is probably real, and a lower count is probably a miss. We treat the two differently.</p>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Up: 2 s</div><p class="what">Easy</p><p class="why">A higher count wins when it is the most common count of the last 2 seconds.</p></div>
+        <div class="box switch"><div class="code-big">Down: 10 s</div><p class="what">Hard</p><p class="why">A lower count wins only if the old count was not seen once in 10 seconds.</p></div>
+        <div class="box switch"><div class="code-big">Free: 0</div><p class="what">Start again</p><p class="why">When everyone has left, the count goes back to 0 for the next guests.</p></div>
+      </div>
+
+      <h2 class="section">Five tests</h2>
+      <p class="hint">Made-up counts given to the helper, one rule at a time.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>What the frames say</th><th>What the table shows</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>4, 3, 4, 3, 4 … flickering</td><td>Stays 4</td><td><span class="verdict ok">Ignored</span></td></tr>
+            <tr><td>One guest hidden for 6 seconds</td><td>Stays 4</td><td><span class="verdict ok">Ignored</span></td></tr>
+            <tr><td>One frame says 5</td><td>Stays 4</td><td><span class="verdict ok">Ignored</span></td></tr>
+            <tr><td>A third guest joins a table of 2</td><td>3, one second later</td><td><span class="verdict ok">Accepted</span></td></tr>
+            <tr><td>A guest really leaves a table of 4</td><td>3, ten seconds later</td><td><span class="verdict off">Accepted late</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">The code in four pieces</h2>
+      <p class="hint">Only what changed from step 5.</p>
+
+      <div class="walk">
+        <pre><code>from collections import deque
+
+recent_counts = {name: deque([0] * down_frames, maxlen=down_frames)
+                 for name in tables}
+locked_count = {name: 0 for name in tables}</code></pre>
+        <div class="note"><b>1. A memory</b>The last ten seconds of counts for every table, and the number we are showing. A <code>deque</code> with <code>maxlen</code> forgets the oldest count by itself when a new one is added.</div>
+
+        <pre><code>steady = Counter(recent[-up_frames:]).most_common(1)[0][0]
+if steady &gt; locked:
+    return steady</code></pre>
+        <div class="note"><b>2. Going up</b>In <code>utils/locked_count.py</code>. Stage 1 and going up: look at the newest 2 seconds only. <code>Counter</code> finds the count that appears most. If it is higher, take it.</div>
+
+        <pre><code>highest = max(recent)
+if highest &lt; locked:
+    return highest
+
+return locked</code></pre>
+        <div class="note"><b>3. Going down</b>Stage 2: look at all 10 seconds. Only if the table never reached the locked count do we lower it.</div>
+
+        <pre><code>if empty_frames[name] &gt; free_frames:
+    present_frames[name] = 0
+    locked_count[name] = 0</code></pre>
+        <div class="note"><b>4. Reset</b>One new line where the table is freed.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\06_locked_count.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">1 → 4</b><div class="title">The group’s table settles and stays</div><span>It shows 1, then 4 a third of a second later, and never drops to 3.</span></div>
+        <div class="box warn"><b class="big">10 s late</b><div class="title">The price of a steady number</div><span>A guest who really leaves is still counted for ten seconds.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">We know who is at each table, but not for how long.</p>
+          <p class="fix">Next: a timer on every occupied table.</p>
+        </div>
+        <figure>
+          <img src="images/p2s6_1250.jpg" width="1280" height="720" alt="Two red tables showing 4 and 2 guests. Nothing says how long they have been there.">
+          <figcaption>4 guests and 2 guests. Since when?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-7-table-timer.html">
+        <div><small>Next step</small><b>Table timer</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

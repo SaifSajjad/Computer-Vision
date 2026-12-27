@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table timer – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-7-table-timer.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 7</p>
+
+      <p class="eyebrow">Phase 2 · Step 7 of 7</p>
+      <h1>Table timer</h1>
+      <p class="lead">Show how long each table has been occupied.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_2/07_table_timer.py</li>
+        <li><b>New</b> occupied_since</li>
+        <li><b>New</b> frame_number</li>
+      </ul>
+
+      <a href="images/p2s7_1290.jpg"><img class="shot" src="images/p2s7_1290.jpg" width="1280" height="720" alt="The group's table shows 4 with 0:08 under it, and the couple's table shows 2 with 0:29 under it."></a>
+      <p class="caption">43 seconds in. Under each guest count, the time the table has been occupied.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>0:29</b><span>the couple’s table</span></div>
+        <div class="box tile"><b>0:08</b><span>the group’s table</span></div>
+        <div class="box tile"><b>1</b><span>new dictionary</span></div>
+        <div class="box tile"><b>30</b><span>frames make one second</span></div>
+      </div>
+
+      <h2 class="section">Remember when it started</h2>
+      <p class="hint">Write down the frame number when a table turns red. The time is how many frames have passed since.</p>
+
+      <div class="box formula">
+        <div class="term"><b>1,290</b><span>frame now</span></div>
+        <span class="op">−</span>
+        <div class="term"><b>408</b><span>frame it turned red</span></div>
+        <span class="op">÷</span>
+        <div class="term"><b>30</b><span>frames per second</span></div>
+        <span class="op">=</span>
+        <div class="term answer"><b>29 s</b><span>shown as 0:29</span></div>
+      </div>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Turns red</div><p class="what">Write down the frame number</p><p class="why">Only once, on the first red frame of the visit.</p></div>
+        <div class="box switch"><div class="code-big">Turns green</div><p class="what">Rub it out</p><p class="why"><code>None</code> means the table is free. The next visit starts a new timer.</p></div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">Only what changed from step 6.</p>
+
+      <div class="walk">
+        <pre><code>occupied_since = {name: None for name in tables}
+frame_number = 0</code></pre>
+        <div class="note"><b>1. One more thing to remember</b>For every table, the frame at which it became occupied. <code>frame_number</code> goes up by one on every frame.</div>
+
+        <pre><code>if present_frames[name] &gt;= occupy_frames:
+    if occupied_since[name] is None:
+        occupied_since[name] = frame_number
+else:
+    occupied_since[name] = None  <span class="c"># the visit is over</span></code></pre>
+        <div class="note"><b>2. Start and stop</b>Inside the red-or-green decision that was already there.</div>
+
+        <pre><code>seconds = int((frame_number - occupied_since[name]) / fps)
+time_text = f"{seconds // 60}:{seconds % 60:02d}"</code></pre>
+        <div class="note"><b>3. Minutes and seconds</b><code>//</code> gives the whole minutes, <code>%</code> the seconds left over, and <code>:02d</code> writes 8 as 08.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\07_table_timer.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">0:29</b><div class="title">It matches the video</div><span>The couple sit down about 13 seconds in, and the picture above is from 43 seconds.</span></div>
+        <div class="box warn"><b class="big">1 s late</b><div class="title">The timer starts when the table turns red</div><span>That is one second after the guests sit down, because of the wait from step 4.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Where Phase 2 ends</span>
+          <p class="headline">It lives in one window on one computer, and forgets everything when it closes.</p>
+          <p class="fix">Phase 3 puts it in a browser that any device on the Wi-Fi can open, then saves every visit to a database.</p>
+        </div>
+        <figure>
+          <img src="images/p2s7_1250.jpg" width="1280" height="720" alt="The finished Phase 2 picture: two red tables with a guest count and a timer on each, shown in a plain video window.">
+          <figcaption>Good numbers, but only on this screen and only for now.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-1-video-in-browser.html">
+        <div><small>Next: Phase 3</small><b>Video in browser</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

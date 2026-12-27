@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Table occupancy – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-2-table-occupancy.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 2 · Step 2 of 7</p>
+      <h1>Table occupancy</h1>
+      <p class="lead">Mark each table once, then colour it red when someone is there.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_2/02_table_occupancy.py</li>
+        <li><b>Files</b> tables.json, table_tops.json</li>
+        <li><b>Helper</b> utils/tables.py</li>
+        <li><b>Tools</b> utils/select_table_points.py, utils/select_table_tops.py</li>
+      </ul>
+
+      <a href="images/p2s2_1250.jpg"><img class="shot" src="images/p2s2_1250.jpg" width="1280" height="720" alt="Six table tops tinted green or red and labelled Table 1 to Table 6. Table 3 and Table 4 are red and have guests. Each person has a thin white box with a white dot in the middle. The panel reads Occupied: 2 / 6."></a>
+      <p class="caption">42 seconds in. Red = someone is there, green = free. The white dot is the centre of each person.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>6</b><span>tables marked</span></div>
+        <div class="box tile"><b>2</b><span>shapes for every table</span></div>
+        <div class="box tile"><b>1</b><span>point for every person</span></div>
+        <div class="box tile hot"><b>30</b><span>colour changes in 43 seconds</span></div>
+      </div>
+
+      <h2 class="section">Two shapes for every table</h2>
+      <p class="hint">One decides, the other is only for show.</p>
+
+      <a href="images/p2s2_shapes.jpg"><img class="shot" src="images/p2s2_shapes.jpg" width="1280" height="720" alt="The empty restaurant with a blue outline around each table and its chairs, and the table top inside it filled in yellow."></a>
+      <p class="caption">Blue = the table and its chairs. Yellow = the table top.</p>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">tables.json</div><p class="what">Blue: decides if the table is occupied</p><p class="why">The table plus its chairs, because that is where a guest’s body is.</p></div>
+        <div class="box switch"><div class="code-big">table_tops.json</div><p class="what">Yellow: only for the highlight</p><p class="why">The table top itself. Tinting it red or green reads well on the video.</p></div>
+      </div>
+
+      <p class="hint">Both files are already made for this video. For another camera, click the corners yourself:</p>
+
+      <pre><code>venv\Scripts\python utils\select_table_points.py
+venv\Scripts\python utils\select_table_tops.py</code></pre>
+
+      <p class="caption">Click = add a corner · N = next table · U = undo · C = clear · S = save · Q = quit</p>
+
+      <h2 class="section">One point for every person</h2>
+      <p class="hint">A person is at a table when the centre of their box is inside the blue area.</p>
+
+      <div class="box evidence">
+        <img src="images/p2s2_centres.jpg" width="736" height="624" alt="Close-up of the group's table. Four people each have a white box with a red dot in the middle, and all four dots are inside the blue outline.">
+        <div><b class="big">4 dots inside</b><span>The boxes stick out of the area and overlap each other. The centres do not care: all four are inside, so the table is occupied.</span></div>
+      </div>
+
+      <h2 class="section">What each table did</h2>
+      <p class="hint">Counted over all 1,303 frames of the clip.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Table</th><th>Red for</th><th>Colour changes</th><th>Who was there</th></tr></thead>
+          <tbody>
+            <tr><td>Table 1</td><td><b>12 s</b></td><td>10</td><td>Staff wiping it</td></tr>
+            <tr><td>Table 2</td><td><b>4 s</b></td><td>8</td><td>People walking past</td></tr>
+            <tr><td>Table 3</td><td>34 s</td><td>5</td><td>The couple</td></tr>
+            <tr><td>Table 4</td><td>11 s</td><td>3</td><td>The group of four</td></tr>
+            <tr><td>Table 5</td><td><b>0.3 s</b></td><td>4</td><td>People walking past</td></tr>
+            <tr><td>Table 6</td><td>0 s</td><td>0</td><td>Nobody</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">Inside utils/tables.py</h2>
+      <p class="hint">One setting and two functions. Every step from here on uses them.</p>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">people_at_table()</div><p class="what">Counts the people at one table</p><p class="why">Takes a table’s area and everyone’s centre point. Gives back how many centres are inside.</p></div>
+        <div class="box switch"><div class="code-big">draw_table_tops()</div><p class="what">Colours every table top</p><p class="why">Takes the frame, the table tops and a colour for each table. Gives back the frame with the tables tinted.</p></div>
+        <div class="box switch"><div class="code-big">TINT</div><p class="what">How strong the colour is: 0.4</p><p class="why">0 would show no colour, 1 would hide the table under it.</p></div>
+      </div>
+      <p class="caption">The count is a number, not a yes or no, so the same function can tell us later how many guests are at a table.</p>
+
+      <h2 class="section">The code in five pieces</h2>
+      <p class="hint">Three in the script, then the two helper functions.</p>
+
+      <div class="walk">
+        <pre><code>with open(TABLES_PATH) as f:
+    tables = json.load(f)
+with open(TABLE_TOPS_PATH) as f:
+    table_tops = json.load(f)</code></pre>
+        <div class="note"><b>1. The script: load the shapes</b>Each file is a list of corner points for every table name.</div>
+
+        <pre><code>center = ((x1 + x2) // 2, (y1 + y2) // 2)
+centers.append(center)</code></pre>
+        <div class="note"><b>2. The script: one point per person</b>Halfway between the left and right edge, halfway between top and bottom.</div>
+
+        <pre><code>colors = {}
+for name, points in tables.items():
+    if people_at_table(points, centers) &gt; 0:
+        occupied_count += 1
+        colors[name] = RED
+    else:
+        colors[name] = GREEN
+
+frame = draw_table_tops(frame, table_tops, colors)</code></pre>
+        <div class="note"><b>3. The script: decide and draw</b>One person at a table is enough to make it red. <code>colors</code> collects a colour for every table, then one call draws them all.</div>
+
+        <pre><code>polygon = np.array(points, np.int32)
+return sum(cv2.pointPolygonTest(polygon, center, False) &gt;= 0
+           for center in centers)</code></pre>
+        <div class="note"><b>4. people_at_table(): count</b><code>pointPolygonTest</code> answers 0 or more when a point is inside a shape. <code>sum</code> counts how many centres pass.</div>
+
+        <pre><code>overlay = frame.copy()
+for name, points in table_tops.items():
+    table_top = np.array(points, np.int32)
+    cv2.fillPoly(overlay, [table_top], colors[name])
+    cv2.polylines(frame, [table_top], True, colors[name], 2)
+
+return cv2.addWeighted(overlay, TINT, frame, 1 - TINT, 0)</code></pre>
+        <div class="note"><b>5. draw_table_tops(): tint</b>Fill each shape on a copy of the frame, then mix 40% of the copy with 60% of the frame. The table shows through the colour.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\02_table_occupancy.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">2 / 6</b><div class="title">Right when guests are seated</div><span>At 42 seconds the couple’s table and the group’s table are red, and nothing else.</span></div>
+        <div class="box warn"><b class="big">12 s</b><div class="title">Table 1 was red with no guests</div><span>A staff member wiped it. Standing next to a table is enough to turn it red.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Anyone near a table turns it red, even for a moment.</p>
+          <p class="fix">Next, a table must have someone at it for 3 seconds before it counts.</p>
+        </div>
+        <figure>
+          <img src="images/p2s2_300.jpg" width="1280" height="720" alt="Table 1 is red. The only person near it is a staff member standing beside it, while a couple walks through the room.">
+          <figcaption>“Occupied: 1 / 6” and nobody is sitting.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-3-occupancy-timer.html">
+        <div><small>Next step</small><b>Occupancy timer</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

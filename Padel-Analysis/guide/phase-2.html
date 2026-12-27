@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 2: Who is who – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="phase-2.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Phase 2</p>
+
+      <p class="eyebrow">Phase 2 · 5 steps</p>
+      <h1>Who is who</h1>
+      <p class="lead">Give each player a number, then keep the right name on the right player through every camera cut, even though teammates wear the same shirt.</p>
+      <ul class="chips">
+        <li><b>Video</b> highlights_720.mp4</li>
+        <li><b>Model</b> yolo11n.pt</li>
+        <li><b>Tracker</b> BoT-SORT</li>
+        <li><b>Folder</b> phase_2</li>
+      </ul>
+
+      <div class="step-cards">
+        <a class="box step-card" href="p2-1-player-tracking.html">
+          <img src="images/p2s1_tracking.jpg" width="1280" height="720" alt="Four players with numbers above their boxes, and the same numbers on the mini map.">
+          <div class="body">
+            <div class="n">Step 1</div>
+            <div class="t">Player tracking</div>
+            <dl><dt>You add</dt><dd>model.track with BoT-SORT, duplicates removed first</dd><dt>You get</dt><dd>A number per player that lasts through a rally</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-2-four-players.html">
+          <img src="images/p2s2_players.jpg" width="1280" height="720" alt="Four players labelled P1 to P4 on the video and the mini map.">
+          <div class="body">
+            <div class="n">Step 2</div>
+            <div class="t">Four players</div>
+            <dl><dt>You add</dt><dd>4 fixed numbers; new tracks go to the nearest missing player</dd><dt>You get</dt><dd>P1 to P4, never a fifth: 230 numbers down to 4</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-3-team-split.html">
+          <img src="images/p2s3_teams.jpg" width="1280" height="720" alt="Team A in orange boxes on the far side, team B in blue boxes on the near side.">
+          <div class="body">
+            <div class="n">Step 3</div>
+            <div class="t">Team split</div>
+            <dl><dt>You add</dt><dd>Team = side of the net; players only found again on their team’s side</dd><dt>You get</dt><dd>Two teams that are right during every point</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-4-change-of-ends.html">
+          <img src="images/p2s4_after.jpg" width="1280" height="720" alt="After a change of ends, Team A in orange at the near end and Team B in blue at the far end.">
+          <div class="body">
+            <div class="n">Step 4</div>
+            <div class="t">Change of ends</div>
+            <dl><dt>You add</dt><dd>Shirt colour of each pair, checked after every cut</dd><dt>You get</dt><dd>Team A stays A: 37 of 37 points right</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-5-appearance-fingerprint.html">
+          <img src="images/p2s5_after.jpg" width="1280" height="720" alt="All four players named Team A P1, P2 and Team B P3, P4.">
+          <div class="body">
+            <div class="n">Step 5</div>
+            <div class="t">Appearance fingerprint</div>
+            <dl><dt>You add</dt><dd>Body colours and court half, voting on the names inside each team</dd><dt>You get</dt><dd>Every player keeps their name: 65 of 65 checks right</dd></dl>
+          </div>
+        </a>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Where Phase 2 ends</span>
+          <p class="headline">Every player has a name that holds for the whole match.</p>
+          <p class="fix">Phase 3 turns each player’s positions into stats: distance covered, speed, heatmaps, time at the net.</p>
+        </div>
+        <figure>
+          <img src="images/p2s5_after.jpg" width="1280" height="720" alt="All four players named, on the video and on the mini map.">
+          <figcaption>Four named players, ready to measure.</figcaption>
+        </figure>
+      </div>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

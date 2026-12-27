@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TablePulse – Live Floor</title>
+<!-- The three fonts of the design. Without internet the page falls back to fonts already on the device. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/full_dashboard/style.css?v=2">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="brand">
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3z"/></svg>
+      </div>
+      <span class="brand-name">TablePulse</span>
+      <span class="live-pill" id="live-pill"><span class="pulse-dot"></span><span id="live-text">Connecting</span></span>
+    </div>
+    <nav class="nav" aria-label="Pages">
+      <a href="#floor" data-view="floor">Live Floor</a>
+      <a href="#analytics" data-view="analytics">Analytics</a>
+      <a href="#history" data-view="history">History</a>
+      <a href="#settings" data-view="settings">Settings</a>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="uptime">Running: –</span>
+  </div>
+</header>
+
+<!-- ============================== Live Floor ============================== -->
+<main class="view" id="view-floor">
+
+  <section class="kpis" aria-label="Summary">
+    <div class="card kpi">
+      <span class="label">Occupied Tables</span>
+      <div class="kpi-value"><span class="number" id="kpi-occupied">–</span><span class="unit" id="kpi-occupied-unit"></span></div>
+      <span class="sub" id="kpi-occupied-sub">&nbsp;</span>
+    </div>
+    <div class="card kpi">
+      <span class="label">Guests Seated</span>
+      <div class="kpi-value"><span class="number" id="kpi-guests">–</span><span class="unit" id="kpi-guests-unit"></span></div>
+      <span class="sub" id="kpi-guests-sub">&nbsp;</span>
+    </div>
+    <div class="card kpi">
+      <span class="label">Seat Utilization</span>
+      <div class="kpi-value"><span class="number accent" id="kpi-usage">–</span><span class="delta" id="kpi-usage-delta"></span></div>
+      <span class="sub" id="kpi-usage-sub">&nbsp;</span>
+    </div>
+    <div class="card kpi">
+      <span class="label">Avg Seated Time</span>
+      <div class="kpi-value"><span class="number" id="kpi-time">–</span><span class="unit" id="kpi-time-unit"></span></div>
+      <span class="sub" id="kpi-time-sub">&nbsp;</span>
+    </div>
+  </section>
+
+  <section class="floor-grid">
+    <div class="card camera">
+      <div class="camera-head">
+        <div><span class="strong">Dining Room Overview</span> <span class="sub" id="camera-source"></span></div>
+        <span class="label plain" id="clock"></span>
+      </div>
+      <div class="viewport" id="viewport">
+        <img id="stream" src="/video" alt="Live camera view of the dining room, with free tables in green and occupied tables in red">
+      </div>
+      <div class="camera-foot">
+        <div class="row">
+          <a class="chip-button filled" id="snapshot" href="/snapshot">Snapshot</a>
+          <!-- For testing: plays the video from the beginning again. -->
+          <button type="button" class="chip-button filled" id="restart">Restart video</button>
+        </div>
+        <div class="row">
+          <span class="sub">On-device AI</span>
+          <button type="button" class="icon-button" id="fullscreen" title="Fullscreen" aria-label="Fullscreen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tables-column">
+      <div class="tables-head">
+        <div><h2>Floor Plan</h2> <span class="sub" id="tables-total"></span></div>
+        <div class="row plan-legend">
+          <span class="row"><i class="swatch free"></i>Free</span>
+          <span class="row"><i class="swatch occupied"></i>Occupied</span>
+          <span class="row"><i class="swatch seat-key"></i>Seat taken</span>
+        </div>
+      </div>
+      <!-- Our own top view of the room. app.js puts one table here for every table the camera knows. -->
+      <div class="card plan" id="plan"></div>
+    </div>
+  </section>
+
+  <section class="card event-strip">
+    <div class="row">
+      <span class="dot" id="event-dot"></span>
+      <span class="strong small" id="event-text">Waiting for the first guests</span>
+      <span class="sub" id="event-detail"></span>
+    </div>
+    <div class="row">
+      <a class="text-button" href="/events.csv">Export Log</a>
+      <a class="text-button filled" href="#settings">Calibration</a>
+    </div>
+  </section>
+</main>
+
+<!-- ============================== Analytics ============================== -->
+<main class="view" id="view-analytics" hidden>
+  <div class="page-head"><h1>Analytics</h1><span class="sub">The last 5 minutes, updated every second</span></div>
+
+  <section class="chart-grid">
+    <div class="card">
+      <div class="camera-head"><span class="strong">Guests Seated</span><span class="label plain">Last 5 min</span></div>
+      <div class="chart" id="chart-guests"></div>
+    </div>
+    <div class="card">
+      <div class="camera-head"><span class="strong">Occupied Tables</span><span class="label plain">Last 5 min</span></div>
+      <div class="chart" id="chart-occupied"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="camera-head">
+      <span class="strong">Activity Log</span>
+      <a class="text-button filled" href="/events.csv">Export Log</a>
+    </div>
+    <div class="log-wrap">
+      <table class="log">
+        <thead><tr><th>Time</th><th>Table</th><th>Event</th><th class="num">Guests</th><th class="num">Seated for</th></tr></thead>
+        <tbody id="log-body"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- ============================== History, read from the database ============================== -->
+<main class="view" id="view-history" hidden>
+  <div class="page-head"><h1>History</h1><span class="sub" id="saved-count">Reading the database…</span></div>
+
+  <section class="chart-grid">
+    <div class="card">
+      <div class="camera-head">
+        <span class="strong">Guests Seated</span>
+        <!-- These buttons choose how far back the two graphs look. -->
+        <div class="ranges" id="ranges">
+          <button type="button" data-minutes="5" class="active">5 min</button>
+          <button type="button" data-minutes="60">1 hour</button>
+          <button type="button" data-minutes="1440">24 hours</button>
+          <button type="button" data-minutes="0">All</button>
+        </div>
+      </div>
+      <div class="chart" id="history-guests"></div>
+    </div>
+    <div class="card">
+      <div class="camera-head"><span class="strong">Occupied Tables</span><span class="label plain" id="range-label">Last 5 min</span></div>
+      <div class="chart" id="history-occupied"></div>
+    </div>
+  </section>
+
+  <section class="chart-grid">
+    <div class="card">
+      <div class="camera-head"><span class="strong">Tables</span><span class="label plain">All saved visits</span></div>
+      <div class="log-wrap">
+        <table class="log">
+          <thead><tr><th>Table</th><th class="num">Visits</th><th class="num">Avg time</th><th class="num">Longest</th><th class="num">Avg guests</th></tr></thead>
+          <tbody id="summary-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="camera-head"><span class="strong">Recent Visits</span><span class="label plain">Newest first</span></div>
+      <div class="log-wrap">
+        <table class="log">
+          <thead><tr><th>Ended</th><th>Table</th><th class="num">Guests</th><th class="num">Seated for</th></tr></thead>
+          <tbody id="visits-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============================== Settings ============================== -->
+<main class="view" id="view-settings" hidden>
+  <div class="page-head"><h1>Settings</h1><span class="sub">Changes apply to the live video as soon as you save</span></div>
+
+  <form id="settings-form" class="settings-grid" novalidate>
+    <fieldset class="card">
+      <legend class="label">Video</legend>
+      <label class="field">
+        <span class="strong">Video source</span>
+        <select name="video" id="video-select"></select>
+        <span class="sub">Files in the videos folder. The video restarts when you change it.</span>
+      </label>
+      <label class="field">
+        <span class="strong">Stream quality</span>
+        <span class="with-unit"><input type="number" name="jpeg_quality" min="30" max="95" step="5"><i>%</i></span>
+        <span class="sub">Lower is faster over Wi-Fi but blurrier. 30 to 95.</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend class="label">Table occupancy</legend>
+      <label class="field">
+        <span class="strong">Time before a table counts as occupied</span>
+        <span class="with-unit"><input type="number" name="occupy_seconds" min="0" max="60" step="0.5"><i>sec</i></span>
+        <span class="sub">Stops a table switching to occupied for someone who only pauses there.</span>
+      </label>
+      <label class="field">
+        <span class="strong">Time before a table counts as free again</span>
+        <span class="with-unit"><input type="number" name="free_seconds" min="0" max="60" step="0.5"><i>sec</i></span>
+        <span class="sub">Stops a table flickering to free when a guest is missed for a moment.</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend class="label">Guest count</legend>
+      <label class="field">
+        <span class="strong">Time to accept a higher count</span>
+        <span class="with-unit"><input type="number" name="up_seconds" min="0.5" max="30" step="0.5"><i>sec</i></span>
+        <span class="sub">A higher count must be the most common one over this time.</span>
+      </label>
+      <label class="field">
+        <span class="strong">Time to accept a lower count</span>
+        <span class="with-unit"><input type="number" name="down_seconds" min="1" max="120" step="1"><i>sec</i></span>
+        <span class="sub">The old count must not be seen once in this time. Keep it long.</span>
+      </label>
+      <label class="field">
+        <span class="strong">Seats per table</span>
+        <span class="with-unit"><input type="number" name="seats_per_table" min="1" max="12" step="1"><i>seats</i></span>
+        <span class="sub">Used for covers and seat utilization.</span>
+      </label>
+    </fieldset>
+
+    <fieldset class="card">
+      <legend class="label">Detection</legend>
+      <label class="field">
+        <span class="strong">People detection confidence</span>
+        <span class="with-unit"><input type="number" name="confidence" min="0.05" max="0.9" step="0.05"></span>
+        <span class="sub">Lower finds more partly hidden guests but risks false ones. 0.05 to 0.9.</span>
+      </label>
+      <label class="field">
+        <span class="strong">Standing check confidence</span>
+        <span class="with-unit"><input type="number" name="pose_confidence" min="0.05" max="0.9" step="0.05"></span>
+        <span class="sub">How sure the pose model must be before it judges someone as standing.</span>
+      </label>
+    </fieldset>
+
+    <div class="card form-actions">
+      <div class="row">
+        <button type="submit" class="primary-button">Save changes</button>
+        <button type="button" class="text-button filled" id="reset-defaults">Reset to defaults</button>
+      </div>
+      <span class="sub" id="settings-message" role="status"></span>
+    </div>
+  </form>
+</main>
+
+<footer class="footer">
+  <span id="footer-left">TablePulse Live Floor</span>
+  <span>Open on any device on the same Wi-Fi: <span id="address">…</span></span>
+</footer>
+
+<script src="/full_dashboard/app.js?v=2"></script>
+</body>
+</html>

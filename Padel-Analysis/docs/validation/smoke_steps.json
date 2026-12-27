@@ -1,0 +1,156 @@
+{
+  "input": "source frames 400-402, MJPG re-encode without audio",
+  "elapsed_seconds": 221.317,
+  "steps": [
+    {
+      "step": "phase_1/01_people_detection.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_1/02_court_points.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_1/03_players_only.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_1/04_remove_duplicates.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_1/05_court_view_check.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_1/06_top_down_court.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_2/01_player_tracking.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_2/02_four_players.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_2/03_team_split.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_2/04_change_of_ends.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_2/05_appearance_fingerprint.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/01_distance_covered.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/02_speed.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/03_heatmaps.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/04_net_or_back.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/05_court_regions.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/06_rope.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_3/07_stats_dashboard.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/02_ball_yolo.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/03_ball_path.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/04_hit_detection.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/05_rally_start_end.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/06_full_dashboard.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/07_broadcast_view.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    },
+    {
+      "step": "phase_4/08_video_overlay.py",
+      "frames_read": 3,
+      "frames_rendered": 3,
+      "passed": true
+    }
+  ]
+}

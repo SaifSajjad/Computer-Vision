@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Player tracking – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-1-player-tracking.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 1</p>
+
+      <p class="eyebrow">Phase 2 · Step 1 of 5</p>
+      <h1>Player tracking</h1>
+      <p class="lead">Give every player a number that stays with them from frame to frame. YOLO finds the players, a tracker links each one to where they were a moment ago.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_2/01_player_tracking.py</li>
+        <li><b>New</b> model.track(), persist=True, iou=0.5</li>
+        <li><b>Tracker</b> BoT-SORT, built into Ultralytics</li>
+        <li><b>Needs</b> lap (in requirements.txt)</li>
+      </ul>
+
+      <a href="images/p2s1_tracking.jpg"><img class="shot" src="images/p2s1_tracking.jpg" width="1280" height="720" alt="The main camera at 0:40. Each of the four players has a green box with a number above it: #14, #11, #9 and #10. The mini map in the top right shows four dots with the same numbers next to them."></a>
+      <p class="caption">0:40. Every player has a number, on the video and on the mini map.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>51 → 35</b><span>player numbers in 6 rallies, ideal 24</span></div>
+        <div class="box tile"><b>2 of 6</b><span>rallies that keep exactly 4 numbers</span></div>
+        <div class="box tile"><b>28 ms</b><span>per frame, YOLO and tracker together</span></div>
+        <div class="box tile"><b>1</b><span>setting that made the difference: iou=0.5</span></div>
+      </div>
+
+      <h2 class="section">What a tracker does</h2>
+      <p class="hint">YOLO looks at every frame on its own. The tracker remembers the players and matches them up from one frame to the next.</p>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Predict</div><p class="what">Where should each player be now?</p><p class="why">From where they were and how they were moving in the frames before.</p></div>
+        <div class="box switch"><div class="code-big">2. Match</div><p class="what">New boxes to the predictions</p><p class="why">The box that overlaps a prediction most gets that player’s number. BoT-SORT also corrects for camera movement.</p></div>
+        <div class="box switch"><div class="code-big">3. New number</div><p class="what">For a box nobody claims</p><p class="why">Every time this happens, the count of numbers goes up. With 4 players we want it to stay at 4.</p></div>
+      </div>
+
+      <h2 class="section">How we measured it</h2>
+      <p class="hint">Six rallies from the main camera, 3,650 frames in all. Nobody walks on or off during a rally, so a perfect tracker gives each rally exactly 4 numbers: 24 in total. Each extra number is a player who was given a new one part way through.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Tracker and setting</th><th>Numbers per rally</th><th class="num">Total (ideal 24)</th></tr></thead>
+          <tbody>
+            <tr><td>Our own: nearest position in metres</td><td class="mono">10, 17, 6, 16, 4, 12</td><td class="num">65</td></tr>
+            <tr><td>ByteTrack</td><td class="mono">8, 11, 7, 15, 4, 11</td><td class="num">56</td></tr>
+            <tr><td>BoT-SORT</td><td class="mono">8, 10, 7, 13, 4, 9</td><td class="num">51</td></tr>
+            <tr><td>BoT-SORT, low confidence boxes too (conf=0.1)</td><td class="mono">7, 10, 8, 12, 4, 10</td><td class="num">51</td></tr>
+            <tr><td>BoT-SORT, remembers lost players for 5 s</td><td class="mono">7, 10, 8, 12, 4, 10</td><td class="num">51</td></tr>
+            <tr><td>ByteTrack, stricter duplicate removal (iou=0.5)</td><td class="mono">6, 10, 4, 7, 4, 7</td><td class="num">38</td></tr>
+            <tr class="chosen"><td>BoT-SORT, stricter duplicate removal (iou=0.5)</td><td class="mono">6, 10, 4, 6, 4, 5</td><td class="num">35</td></tr>
+            <tr><td>BoT-SORT, iou=0.4 or 0.3</td><td class="mono">6, 9, 4, 6, 4, 5</td><td class="num">34</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">The clue, and the fix</h2>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">The clue</div><p class="what">The count was steady, the numbers were not</p><p class="why">In the rally from 0:38 to 1:11 there were exactly 4 players in 99.8% of frames, yet BoT-SORT used 8 numbers. Players were not disappearing. Their numbers were changing while they stood in plain view.</p></div>
+        <div class="box switch"><div class="code-big">The cause</div><p class="what">Duplicates reach the tracker</p><p class="why">The second box YOLO puts on a player (step 4 of Phase 1) gets its own track. <code>remove_duplicates</code> runs after the tracker, so whenever the second box scores higher, we switch to its number.</p></div>
+      </div>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">iou=0.5</div><p class="what">Remove duplicates inside YOLO</p><p class="why">YOLO already removes overlapping boxes itself (non-maximum suppression), but only above an IoU of 0.7. Our duplicates sit at about 0.66 and slip through. At 0.5 they are removed before the tracker sees them.</p></div>
+        <div class="box switch"><div class="code-big">Why 0.5, why BoT-SORT</div><p class="what">The gentlest setting that works</p><p class="why">0.4 and 0.3 save only one more number, and a stricter setting risks merging two real players who stand close together. BoT-SORT beats ByteTrack by 3 numbers and is YOLO’s default tracker.</p></div>
+      </div>
+      <p class="caption">What did not help: feeding the tracker low-confidence boxes, and remembering lost players for longer. Neither changed the result, which pointed away from “players get lost” and towards duplicates.</p>
+
+      <h2 class="section">The code in three pieces</h2>
+      <p class="hint">The step 6 script, with <code>model.track</code> instead of <code>model</code> and a number on every player.</p>
+      <div class="walk">
+        <pre><code>NMS_IOU = 0.5
+...
+result = model.track(frame, persist=True,
+                     classes=[PERSON_CLASS_ID],
+                     conf=CONFIDENCE, iou=NMS_IOU,
+                     imgsz=IMAGE_SIZE, device=0,
+                     verbose=False)[0]</code></pre>
+        <div class="note"><b>1. model.track()</b>Same settings as before, plus <code>persist=True</code>: keep the players from the last call, so numbers carry over. <code>iou=0.5</code> removes duplicates before tracking.</div>
+
+        <pre><code><span class="k">for</span> box <span class="k">in</span> people:
+    <span class="k">if</span> box.id <span class="k">is</span> None:
+        <span class="k">continue</span>
+    track_id = int(box.id)</code></pre>
+        <div class="note"><b>2. box.id</b>Each box now has a number. When the tracker has nobody yet, for example on the very first frame, the boxes come back without numbers and <code>box.id</code> is <code>None</code>.</div>
+
+        <pre><code>numbers.append(track_id)
+cv2.putText(frame, f<span class="s">"#{track_id}"</span>, (x1, y1 - 8), ...)
+...
+draw_minimap(frame, positions, numbers)</code></pre>
+        <div class="note"><b>3. Show the numbers</b>Above each box, and next to each dot on the mini map. <code>draw_minimap</code> got an optional list of labels.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python -m pip install lap
+venv\Scripts\python phase_2\01_player_tracking.py</code></pre>
+      <p class="caption">Ultralytics needs the <code>lap</code> package for tracking. It is in <code>requirements.txt</code>, so a fresh setup already has it.</p>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">4 numbers</b><div class="title">Through a whole rally, often</div><span>Two of the six rallies keep the same four numbers from start to end. Three more need only 5 or 6.</span></div>
+        <div class="box warn"><b class="big">35, not 24</b><div class="title">Still some changes</div><span>When players cross or bunch up at the net, a number can still jump to another player or start again.</span></div>
+      </div>
+
+      <h2 class="section">Then the camera cuts away</h2>
+      <p class="hint">The same match, before and after a 1.6 second cut to another point.</p>
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">0:33.7 · before the cut</span>
+          <img src="images/p2s1_cut_before.jpg" width="1280" height="720" alt="The main camera at 0:33.7 with the four players numbered #1, #3, #5 and #7.">
+          <div class="result">Players <b>#1, #3, #5, #7</b></div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">0:36.4 · after the cut</span>
+          <img src="images/p2s1_cut_after.jpg" width="1280" height="720" alt="The main camera at 0:36.4, the same four players, now numbered #9, #10, #11 and #14.">
+          <div class="result">The same players are <b>#9, #10, #11, #14</b></div>
+          <span class="verdict off">All four numbers new</span>
+        </div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">There are only 4 players, but the tracker hands out 230 numbers.</p>
+          <p class="fix">Every lost player and every camera cut means new numbers: at 37 of the 40 cuts all four change. Next we keep exactly 4 players, numbered 1 to 4, and give a new track to whichever player is missing.</p>
+        </div>
+        <figure>
+          <img src="images/p2s1_cut_after.jpg" width="1280" height="720" alt="The same players after the cut, numbered #9, #10, #11 and #14 instead of #1, #3, #5 and #7.">
+          <figcaption>#1, #3, #5, #7 became #9, #10, #11, #14.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-2-four-players.html">
+        <div><small>Next step</small><b>Four players</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

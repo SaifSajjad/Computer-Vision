@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TablePulse – Live Floor</title>
+<!-- The three fonts of the design. Without internet the page falls back to fonts already on the device. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/step_2/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="12" height="12" rx="2"/><path d="m15 10 6-3v10l-6-3z"/></svg>
+    </div>
+    <span class="brand-name">TablePulse</span>
+    <span class="live-pill" id="live-pill"><span class="pulse-dot"></span><span id="live-text">Connecting</span></span>
+  </div>
+  <div class="topbar-right">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+    <span id="uptime">Running: –</span>
+  </div>
+</header>
+
+<main class="view">
+
+  <!-- Left: the camera, the same card as in step 1. -->
+  <div class="card camera">
+    <div class="camera-head">
+      <div><span class="strong">Dining Room Overview</span> <span class="sub" id="camera-source"></span></div>
+      <span class="label plain" id="clock"></span>
+    </div>
+    <div class="viewport" id="viewport">
+      <img id="stream" src="/video" alt="Live camera view of the dining room, with free tables in green and occupied tables in red">
+    </div>
+    <div class="camera-foot">
+      <span class="sub">On-device AI</span>
+      <button type="button" class="icon-button" id="fullscreen" title="Fullscreen" aria-label="Fullscreen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- NEW, top right: four summary cards. app.js fills in the numbers once a second. -->
+  <section class="kpis" aria-label="Summary">
+    <div class="card kpi">
+      <span class="label">Occupied Tables</span>
+      <div class="kpi-value"><span class="number" id="kpi-occupied">–</span><span class="unit" id="kpi-occupied-unit"></span></div>
+      <span class="sub" id="kpi-occupied-sub">&nbsp;</span>
+    </div>
+    <div class="card kpi">
+      <span class="label">Guests Seated</span>
+      <div class="kpi-value"><span class="number" id="kpi-guests">–</span><span class="unit" id="kpi-guests-unit"></span></div>
+      <span class="sub" id="kpi-guests-sub">&nbsp;</span>
+    </div>
+    <div class="card kpi">
+      <span class="label">Seat Utilization</span>
+      <div class="kpi-value"><span class="number accent" id="kpi-usage">–</span></div>
+      <span class="sub" id="kpi-usage-sub">&nbsp;</span>
+    </div>
+    <div class="card kpi">
+      <span class="label">Avg Seated Time</span>
+      <div class="kpi-value"><span class="number" id="kpi-time">–</span><span class="unit" id="kpi-time-unit"></span></div>
+      <span class="sub" id="kpi-time-sub">&nbsp;</span>
+    </div>
+  </section>
+
+  <!-- NEW, bottom right: our own top view of the tables. app.js draws one table for every table the camera knows. -->
+  <section class="plan-column">
+    <div class="plan-head">
+      <div><h2>Floor Plan</h2> <span class="sub" id="tables-total"></span></div>
+      <div class="row plan-legend">
+        <span class="row"><i class="swatch free"></i>Free</span>
+        <span class="row"><i class="swatch occupied"></i>Occupied</span>
+        <span class="row"><i class="swatch seat-key"></i>Seat taken</span>
+      </div>
+    </div>
+    <div class="card plan" id="plan"></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <span id="footer-left">TablePulse Live Floor</span>
+  <span>Open on any device on the same Wi-Fi: <span id="address">…</span></span>
+</footer>
+
+<script src="/step_2/app.js"></script>
+</body>
+</html>

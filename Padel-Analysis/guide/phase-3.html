@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 3: Player stats – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="phase-3.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Phase 3</p>
+
+      <p class="eyebrow">Phase 3 · 7 steps</p>
+      <h1>Player stats</h1>
+      <p class="lead">Four named players with a position in metres in every frame. Turn that into distance, speed, heatmaps, time at the net, time in the ideal region and how teammates move together, per player and per match.</p>
+      <ul class="chips">
+        <li><b>Folder</b> phase_3</li>
+        <li><b>Helpers</b> utils/pipeline.py, utils/stats.py</li>
+        <li><b>Results</b> results/match_stats.json, results/heatmaps_match_N.png</li>
+      </ul>
+
+      <div class="step-cards">
+        <a class="box step-card" href="p3-1-distance-covered.html">
+          <img src="images/p3s1_distance.jpg" width="1280" height="720" alt="Distances under each player and in a panel on the left.">
+          <div class="body">
+            <div class="n">Step 1</div>
+            <div class="t">Distance covered</div>
+            <dl><dt>You add</dt><dd>Smoothed positions added up, glitches skipped</dd><dt>You get</dt><dd>145–196 m per player per match</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-2-speed.html">
+          <img src="images/p3s2_speed.jpg" width="1280" height="720" alt="Speeds under each player and top speeds in the panel.">
+          <div class="body">
+            <div class="n">Step 2</div>
+            <div class="t">Speed</div>
+            <dl><dt>You add</dt><dd>Distance over the last half second</dd><dt>You get</dt><dd>Speed now and top speeds of 3.8–4.7 m/s</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-3-heatmaps.html">
+          <img src="images/p3s3_heatmaps.jpg" width="1280" height="720" alt="Four small heatmaps along the bottom of the frame.">
+          <div class="body">
+            <div class="n">Step 3</div>
+            <div class="t">Heatmaps</div>
+            <dl><dt>You add</dt><dd>Time on each 25 cm square, from each player’s own end</dd><dt>You get</dt><dd>One heatmap per player per match</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-4-net-or-back.html">
+          <img src="images/p3s4_net.jpg" width="1280" height="720" alt="Net or back under each player and all stats in the panel.">
+          <div class="body">
+            <div class="n">Step 4</div>
+            <div class="t">Net or back court</div>
+            <dl><dt>You add</dt><dd>A line 6 m from the net</dd><dt>You get</dt><dd>Time at the net per player and per team</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-5-court-regions.html">
+          <img src="images/p3s5_regions.jpg" width="1280" height="720" alt="The ideal region shaded green and each player's region under their box.">
+          <div class="body">
+            <div class="n">Step 5</div>
+            <div class="t">Court regions</div>
+            <dl><dt>You add</dt><dd>Three regions: too close, ideal 2.5–5 m, back</dd><dt>You get</dt><dd>Time in each region per player; attacking or defending per team</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-6-rope.html">
+          <img src="images/p3s6_good.jpg" width="1280" height="720" alt="A green rope between two attacking teammates, on the court and on the mini map.">
+          <div class="body">
+            <div class="n">Step 6</div>
+            <div class="t">The rope</div>
+            <dl><dt>You add</dt><dd>The sideways gap between attacking teammates</dd><dt>You get</dt><dd>Rope good, slack or stretched, and % moving together</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-7-stats-dashboard.html">
+          <img src="images/p3s7_dashboard.jpg" width="1920" height="1080" alt="The stats dashboard: video, team stats and heatmaps in one picture.">
+          <div class="body">
+            <div class="n">Step 7</div>
+            <div class="t">Stats dashboard</div>
+            <dl><dt>You add</dt><dd>A 1920 × 1080 layout with its own space for the stats</dd><dt>You get</dt><dd>Every stat large and readable, heatmaps five times bigger</dd></dl>
+          </div>
+        </a>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Where Phase 3 ends</span>
+          <p class="headline">We know how the players move. We know nothing about the ball.</p>
+          <p class="fix">Phase 4 finds the ball, follows its path, hears every racket hit, and finds where each rally starts and ends.</p>
+        </div>
+        <figure>
+          <img src="images/p3s7_dashboard.jpg" width="1920" height="1080" alt="All the player stats on screen, and nothing about the ball.">
+          <figcaption>Player stats done. The ball is next.</figcaption>
+        </figure>
+      </div>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Court regions – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-5-court-regions.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 5</p>
+
+      <p class="eyebrow">Phase 3 · Step 5 of 7</p>
+      <h1>Court regions</h1>
+      <p class="lead">Coaches say the ideal position is about 3 to 4 metres from the net. Closer is risky (easy to lob), further back is risky too (the opponents take the net). Split each half into three regions, with a generous ideal region of 2.5 to 5 m, and count how long every player spends in each.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_3/05_court_regions.py</li>
+        <li><b>Helper</b> utils/stats.py</li>
+        <li><b>New</b> region_of(), Regions, draw_regions()</li>
+        <li><b>Saves</b> results/match_stats.json</li>
+      </ul>
+
+      <a href="images/p3s5_regions.jpg"><img class="shot" src="images/p3s5_regions.jpg" width="1280" height="720" alt="The main camera late in match 1. A green band across the court marks the ideal region, 2.5 to 5 m from the net. Under each player's box is their region right now: back, ideal or too close. The panel lists each player's share of time in the three regions, and for each team whether it is attacking or defending right now and its share of each so far."></a>
+      <p class="caption">3:20, late in match 1. Green: the ideal region, on the court and on the mini map. Under each box: the region right now. In the panel: the share of time in each region, and each team attacking or defending.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>2.5–5 m</b><span>from the net: the ideal region</span></div>
+        <div class="box tile"><b>26–64%</b><span>of the time in the ideal region, per player</span></div>
+        <div class="box tile"><b>31–68%</b><span>of the time at the back</span></div>
+        <div class="box tile"><b>26–46%</b><span>of the time a team is attacking</span></div>
+      </div>
+
+      <h2 class="section">Three regions on each half</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Too close</div><p class="what">Less than 2.5 m from the net</p><p class="why">Strong for volleys, but a lob over the player’s head is hard to reach.</p></div>
+        <div class="box switch"><div class="code-big">Ideal</div><p class="what">2.5 to 5 m from the net</p><p class="why">The coaching rule says 3 to 4 m. We allow half a metre in front and a metre behind, because players move all the time around their spot.</p></div>
+        <div class="box switch"><div class="code-big">Back</div><p class="what">More than 5 m from the net</p><p class="why">Defending: the player gives the net away to the opponents.</p></div>
+      </div>
+      <p class="caption">Measured from the net, so it is the same for both ends and does not change when the teams swap.</p>
+
+      <h2 class="section">Where the players really stood</h2>
+      <p class="hint">Distance from the net of all players, over every settled main-camera frame of the video.</p>
+      <div class="box counts">
+          <span>0.0–0.5 m</span><div class="track"><div class="fill close" style="width:6%"></div></div><span class="value">1.0%</span>
+          <span>0.5–1.0 m</span><div class="track"><div class="fill close" style="width:6%"></div></div><span class="value">1.0%</span>
+          <span>1.0–1.5 m</span><div class="track"><div class="fill close" style="width:9%"></div></div><span class="value">1.4%</span>
+          <span>1.5–2.0 m</span><div class="track"><div class="fill close" style="width:8%"></div></div><span class="value">1.3%</span>
+          <span>2.0–2.5 m</span><div class="track"><div class="fill close" style="width:11%"></div></div><span class="value">1.6%</span>
+          <span>2.5–3.0 m</span><div class="track"><div class="fill ideal" style="width:17%"></div></div><span class="value">2.7%</span>
+          <span>3.0–3.5 m</span><div class="track"><div class="fill ideal" style="width:100%"></div></div><span class="value">15.5%</span>
+          <span>3.5–4.0 m</span><div class="track"><div class="fill ideal" style="width:67%"></div></div><span class="value">10.3%</span>
+          <span>4.0–4.5 m</span><div class="track"><div class="fill ideal" style="width:60%"></div></div><span class="value">9.3%</span>
+          <span>4.5–5.0 m</span><div class="track"><div class="fill ideal" style="width:42%"></div></div><span class="value">6.4%</span>
+          <span>5.0–5.5 m</span><div class="track"><div class="fill" style="width:33%"></div></div><span class="value">5.1%</span>
+          <span>5.5–6.0 m</span><div class="track"><div class="fill" style="width:32%"></div></div><span class="value">4.9%</span>
+          <span>6.0–6.5 m</span><div class="track"><div class="fill" style="width:31%"></div></div><span class="value">4.8%</span>
+          <span>6.5–7.0 m</span><div class="track"><div class="fill" style="width:36%"></div></div><span class="value">5.6%</span>
+          <span>7.0–7.5 m</span><div class="track"><div class="fill" style="width:44%"></div></div><span class="value">6.8%</span>
+          <span>7.5–8.0 m</span><div class="track"><div class="fill" style="width:47%"></div></div><span class="value">7.3%</span>
+          <span>8.0–8.5 m</span><div class="track"><div class="fill" style="width:37%"></div></div><span class="value">5.8%</span>
+          <span>8.5–9.0 m</span><div class="track"><div class="fill" style="width:29%"></div></div><span class="value">4.5%</span>
+          <span>9.0–9.5 m</span><div class="track"><div class="fill" style="width:22%"></div></div><span class="value">3.4%</span>
+          <span>9.5–10.0 m</span><div class="track"><div class="fill" style="width:9%"></div></div><span class="value">1.3%</span>
+      </div>
+      <div class="chart-key">
+        <span><i class="close"></i>Too close (6.3%)</span>
+        <span><i class="ideal"></i>Ideal (44.2%)</span>
+        <span><i class="back"></i>Back (49.5%)</span>
+      </div>
+      <p class="caption">The busiest half metre of the whole court is 3.0–3.5 m: when players come forward, most of them stop where the coaching rule says. The second group stands 7–8 m back, defending. With 1 m (3–4 m) only 26% of the time counted as ideal; the wider region catches the players moving around that spot.</p>
+
+      <h2 class="section">Per match</h2>
+      <p class="hint">Each cell: too close / ideal / back, as a share of the player’s settled main-camera time.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th class="num">A P1</th><th class="num">A P2</th><th class="num">B P3</th><th class="num">B P4</th><th class="num">A both ideal</th><th class="num">B both ideal</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">14 / 33 / 53</td><td class="num">7 / 43 / 51</td><td class="num">5 / 64 / 31</td><td class="num">6 / 45 / 49</td><td class="num">22%</td><td class="num">36%</td></tr>
+            <tr><td>2</td><td class="num">5 / 41 / 54</td><td class="num">13 / 46 / 41</td><td class="num">3 / 39 / 58</td><td class="num">4 / 56 / 40</td><td class="num">28%</td><td class="num">29%</td></tr>
+            <tr><td>3</td><td class="num">7 / 40 / 53</td><td class="num">5 / 34 / 61</td><td class="num">5 / 52 / 43</td><td class="num">8 / 51 / 41</td><td class="num">21%</td><td class="num">37%</td></tr>
+            <tr><td>4</td><td class="num">3 / 41 / 57</td><td class="num">5 / 50 / 45</td><td class="num">6 / 26 / 68</td><td class="num">5 / 48 / 47</td><td class="num">23%</td><td class="num">23%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Half the time back</div><p class="what">Roughly, for everyone</p><p class="why">In every point one team is attacking at the net and the other is defending. Whoever is defending is at the back.</p></div>
+        <div class="box switch"><div class="code-big">Rarely together</div><p class="what">Both ideal: 21–37%</p><p class="why">The best position is both players side by side in the ideal region. Teams manage it about a quarter to a third of the time.</p></div>
+      </div>
+
+      <h2 class="section">Attacking or defending</h2>
+      <p class="hint">The regions also tell what a team is doing. In the ideal region (or closer) a team is attacking; back near the glass it is defending.</p>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Attacking</div><p class="what">Both players in the ideal region or closer</p><p class="why">The team has taken the net and is volleying.</p></div>
+        <div class="box switch"><div class="code-big">Defending</div><p class="what">Both players back, near the glass</p><p class="why">The team plays off the walls and waits for a chance to come forward.</p></div>
+        <div class="box switch"><div class="code-big">Split</div><p class="what">One forward, one back</p><p class="why">Moving between the two, or caught out of position.</p></div>
+      </div>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th class="num">Team A attacking</th><th class="num">Team A defending</th><th class="num">Team A split</th><th class="num">Team B attacking</th><th class="num">Team B defending</th><th class="num">Team B split</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td class="num">33%</td><td class="num">35%</td><td class="num">32%</td><td class="num">40%</td><td class="num">18%</td><td class="num">42%</td></tr>
+            <tr><td>2</td><td class="num">38%</td><td class="num">35%</td><td class="num">27%</td><td class="num">33%</td><td class="num">31%</td><td class="num">36%</td></tr>
+            <tr><td>3</td><td class="num">26%</td><td class="num">37%</td><td class="num">37%</td><td class="num">46%</td><td class="num">31%</td><td class="num">23%</td></tr>
+            <tr><td>4</td><td class="num">27%</td><td class="num">29%</td><td class="num">44%</td><td class="num">30%</td><td class="num">45%</td><td class="num">25%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">Share of the frames where both players of the team were found and the names were settled. Team B in match 3 attacked 46% of the time and Team A only 26%: the team that holds the net more often usually controls the rally.</p>
+      <div class="walk">
+        <pre><code><span class="k">def</span> team_mode(position_a, position_b):
+    back = [region_of(pos) == <span class="s">"back"</span>
+            <span class="k">for</span> pos <span class="k">in</span> (position_a, position_b)]
+    <span class="k">if</span> <span class="k">not</span> any(back):
+        <span class="k">return</span> <span class="s">"attacking"</span>
+    <span class="k">if</span> all(back):
+        <span class="k">return</span> <span class="s">"defending"</span>
+    <span class="k">return</span> <span class="s">"split"</span></code></pre>
+        <div class="note"><b>team_mode()</b>Uses the regions of the two teammates. <code>Regions.update()</code> adds each frame to the team’s mode, and the panel shows what each team is doing right now and its share of attacking and defending so far.</div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code><span class="k">def</span> region_of(position):
+    depth = distance_from_net(position)
+    <span class="k">if</span> depth &lt; IDEAL_FROM:
+        <span class="k">return</span> <span class="s">"too close"</span>
+    <span class="k">if</span> depth &lt;= IDEAL_TO:
+        <span class="k">return</span> <span class="s">"ideal"</span>
+    <span class="k">return</span> <span class="s">"back"</span></code></pre>
+        <div class="note"><b>1. region_of()</b>Distance from the net (at 10 m), then two limits: 2.5 m and 5 m. Both are settings at the top of <code>utils/stats.py</code>.</div>
+
+        <pre><code><span class="k">for</span> p, player <span class="k">in</span> players.items():
+    self.time[p][region_of(player[<span class="s">"position"</span>])] += 1 / self.fps
+...
+<span class="k">if</span> all(region_of(players[r][<span class="s">"position"</span>]) == <span class="s">"ideal"</span>
+       <span class="k">for</span> r <span class="k">in</span> (p, q)):
+    self.team_ideal[team] += 1 / self.fps</code></pre>
+        <div class="note"><b>2. Regions.update()</b>Each frame adds one 25th of a second to the player’s region. For the team, only frames with both players found count, and of those, the ones with both ideal.</div>
+
+        <pre><code><span class="k">for</span> near, far <span class="k">in</span> ((net - IDEAL_TO, net - IDEAL_FROM),
+                  (net + IDEAL_FROM, net + IDEAL_TO)):
+    corners = np.float32([[0, near], [COURT_WIDTH, near],
+                          [COURT_WIDTH, far], [0, far]])
+    pixels = cv2.perspectiveTransform(corners, inverse)
+    cv2.fillPoly(overlay, [pixels], (0, 200, 0))</code></pre>
+        <div class="note"><b>3. draw_regions()</b>The ideal band on each half, in metres, turned into pixels with the inverse of the court matrix from Phase 1, then shaded green.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\05_court_regions.py</code></pre>
+      <p class="caption">At the end of each match the terminal shows every stat, and <code>results/match_stats.json</code> and <code>results/heatmaps_match_N.png</code> are written.</p>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">3 regions</b><div class="title">Good position or not</div><span>A number per player that coaches use: how much time in the right place.</span></div>
+        <div class="box warn"><b class="big">No ball</b><div class="title">Position without context</div><span>Being at the back is right when defending a lob. Without the ball we cannot tell a good reason from a bad one.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Each player can be in the ideal region and the team still badly placed.</p>
+          <p class="fix">At the net two teammates should move as if tied by a rope, keeping the same gap. Next we measure that gap and how often they move together.</p>
+        </div>
+        <figure>
+          <img src="images/p3s5_regions.jpg" width="1280" height="720" alt="Each player's region on screen, but nothing about how the two teammates stand relative to each other.">
+          <figcaption>Two players in the ideal region. Too close together?</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-6-rope.html">
+        <div><small>Next step</small><b>The rope</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

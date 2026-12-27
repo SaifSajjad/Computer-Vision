@@ -1,0 +1,23 @@
+[
+  {
+    "path": "models/yolo11n.pt",
+    "bytes": 5613764,
+    "mib": 5.354,
+    "sha256": "0ebbc80d4a7680d14987a577cd21342b65ecfd94632bd9a8da63ae6417644ee1",
+    "included_in_git": false
+  },
+  {
+    "path": "models/ball_yolo11n.pt",
+    "bytes": 5537026,
+    "mib": 5.281,
+    "sha256": "b3964b762b12e843a0cf7c6c27a4f46671e25fc1e575889e2bc705aa44d6b3db",
+    "included_in_git": false
+  },
+  {
+    "path": "videos/highlights_720.mp4",
+    "bytes": 85327616,
+    "mib": 81.375,
+    "sha256": "26b0c38ce97329762d84fa7c2066a967a0f394290e2a22d7f3f590161b01e3fe",
+    "included_in_git": false
+  }
+]

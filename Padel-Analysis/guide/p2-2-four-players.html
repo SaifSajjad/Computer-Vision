@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Four players – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-2-four-players.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 2 · Step 2 of 5</p>
+      <h1>Four players</h1>
+      <p class="lead">A padel match has exactly 4 players. Number them 1 to 4, remember where each one was last seen, and give every new track from the tracker to the missing player who was nearest.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_2/02_four_players.py</li>
+        <li><b>Helper</b> utils/players.py</li>
+        <li><b>New</b> FourPlayers, linear_sum_assignment</li>
+        <li><b>Mini map</b> a ring for a missing player</li>
+      </ul>
+
+      <a href="images/p2s2_players.jpg"><img class="shot" src="images/p2s2_players.jpg" width="1280" height="720" alt="The main camera at 0:40. The four players are labelled P1 to P4 above their boxes and on the mini map. The panel reads players found: 4 of 4."></a>
+      <p class="caption">0:40. Players 1 to 4, on the video and on the mini map.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>230 → 4</b><span>numbers in the whole video</span></div>
+        <div class="box tile"><b>0.76 m</b><span>typical jump when a player gets a new track mid-rally</span></div>
+        <div class="box tile"><b>4.0 m</b><span>typical jump just after a camera cut</span></div>
+        <div class="box tile"><b>0</b><span>models or settings added</span></div>
+      </div>
+
+      <h2 class="section">How the 4 numbers are kept</h2>
+      <p class="hint">BoT-SORT keeps running exactly as in step 1. This step sits on top of it and turns its numbers into ours.</p>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">1. Known track</div><p class="what">Same player as before</p><p class="why">Each player remembers which track number they have right now. If that number is in the frame, the player is found, and their position is updated.</p></div>
+        <div class="box switch"><div class="code-big">2. At the start</div><p class="what">Fill places 1, 2, 3, 4</p><p class="why">The first four tracks we see become players 1 to 4. After that, no new number is ever made.</p></div>
+        <div class="box switch"><div class="code-big">3. New track</div><p class="what">Give it to a missing player</p><p class="why">A track number we have never seen can only be one of our players, found again. It goes to the missing player who was last seen closest to it.</p></div>
+        <div class="box switch"><div class="code-big">4. Nobody missing</div><p class="what">Then it is someone else</p><p class="why">If all 4 players are already in the frame, a new track is a ball kid or the umpire stepping on court, and it is ignored.</p></div>
+      </div>
+
+      <div class="evidence wide">
+        <img src="images/p2s2_missing.jpg" width="1280" height="720" alt="0:54. P1, P3 and P4 have boxes. The near player bending low has no box, because YOLO missed them in this frame. On the mini map P2 is a ring at the last known position.">
+        <div><b class="big">A missing player keeps their place</b><span>0:54. YOLO misses P2 bending low. P2 stays on the mini map as a ring where they were last seen. When the tracker finds them again under a new track number, the nearest missing player is P2, so the number comes back.</span></div>
+      </div>
+
+      <h2 class="section">Several missing at once</h2>
+      <p class="hint">Mid-rally usually one player goes missing. After a camera cut all four do, and four new tracks arrive together.</p>
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">One at a time</div><p class="what">Each new track takes its nearest player</p><p class="why">The first track can take a player who is a little closer to it, but much closer to the second track. The second track is then left with someone far away.</p></div>
+        <div class="box switch"><div class="code-big">All together</div><p class="what">The pairing with the smallest total distance</p><p class="why"><code>linear_sum_assignment</code> from SciPy tries every pairing of new tracks and missing players and picks the one where the distances add up to the least. Used here.</p></div>
+      </div>
+
+      <h2 class="section">How good are the guesses?</h2>
+      <p class="hint">We ran it over every main-camera frame of the video and measured how far a player “jumped” each time they were given a new track. A small jump means the same person picked up where they left off.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>When a player gets a new track</th><th class="num">How often</th><th class="num">Typical jump</th><th class="num">Under 1 m</th><th class="num">Over 3 m</th></tr></thead>
+          <tbody>
+            <tr><td>During a rally</td><td class="num">85</td><td class="num">0.76 m</td><td class="num">54%</td><td class="num">7%</td></tr>
+            <tr><td>In the 2 seconds after a camera cut</td><td class="num">159</td><td class="num">4.0 m</td><td class="num">4%</td><td class="num">59%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">During a rally the guess is nearly always the same person. After a cut it is not: the broadcast jumps to another point, and the players are somewhere else by then.</p>
+
+      <h2 class="section">The code in four pieces</h2>
+      <p class="hint">A small class in <code>utils/players.py</code>, because it has to remember things from frame to frame.</p>
+      <div class="walk">
+        <pre><code><span class="k">def</span> __init__(self):
+    self.track_of = {}  <span class="c"># player -> track number now</span>
+    self.position = {}  <span class="c"># player -> last (x, y) in metres</span>
+    self.seen = {}      <span class="c"># player -> found in this frame?</span></code></pre>
+        <div class="note"><b>1. What each player remembers</b>Three dictionaries, each with the player number 1 to 4 as the key.</div>
+
+        <pre><code><span class="k">for</span> i, (track, position) <span class="k">in</span> enumerate(tracks):
+    <span class="k">if</span> track <span class="k">in</span> player_of_track:
+        player = player_of_track[track]
+        numbers[i] = player
+        self.position[player] = position
+        self.seen[player] = True
+    <span class="k">else</span>:
+        new.append(i)</code></pre>
+        <div class="note"><b>2. Known tracks first</b>Same track number as before: same player. Everything else is put aside as new.</div>
+
+        <pre><code>missing = [p <span class="k">for</span> p <span class="k">in</span> self.position <span class="k">if</span> <span class="k">not</span> self.seen[p]]
+distance = [[math.dist(self.position[p], tracks[i][1])
+             <span class="k">for</span> p <span class="k">in</span> missing] <span class="k">for</span> i <span class="k">in</span> new]
+rows, columns = linear_sum_assignment(distance)</code></pre>
+        <div class="note"><b>3. New tracks to missing players</b>A table of distances: one row per new track, one column per missing player. <code>linear_sum_assignment</code> picks the cheapest pairing.</div>
+
+        <pre><code>players = FourPlayers()        <span class="c"># once, before the loop</span>
+...
+numbers = players.update(tracks)
+...
+draw_minimap(frame, positions, labels, missing)</code></pre>
+        <div class="note"><b>4. The script</b>Give it the tracks on court, get back a player number for each, or <code>None</code> for a fifth person. All 4 players go on the mini map, missing ones as rings.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\02_four_players.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">1 to 4</b><div class="title">Never a fifth number</div><span>A player missed for a few frames comes back with the same number, and the mini map always shows 4.</span></div>
+        <div class="box warn"><b class="big">After a cut</b><div class="title">The names are a guess</div><span>All four tracks are new, and the players have moved. Nearest position often gives the wrong name.</span></div>
+      </div>
+
+      <h2 class="section">Where it goes wrong</h2>
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">1:11.0 · before the cut</span>
+          <img src="images/p2s2_cut_before.jpg" width="1280" height="720" alt="1:11. P1 and P4 in dark shirts at the far end, P2 and P3 in white at the near end.">
+          <div class="result">P2 and P3 are the <b>white</b> team, near the camera</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">1:16.7 · after the cut</span>
+          <img src="images/p2s2_cut_after.jpg" width="1280" height="720" alt="1:16.7. The teams have changed ends. The white team is now at the far end, but the near players, now the dark team, are labelled P2 and P3.">
+          <div class="result">The teams changed ends. P2 and P3 are now the <b>dark</b> team</div>
+          <span class="verdict off">Wrong names</span>
+        </div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">After a camera cut, position alone puts the wrong names on the players.</p>
+          <p class="fix">We need more than position to name the players: their team colour, their side of the court, how they look. The first of these is the shirt.</p>
+        </div>
+        <figure>
+          <img src="images/p2s2_cut_after.jpg" width="1280" height="720" alt="After the cut, the dark team near the camera is labelled P2 and P3, the numbers of the white team.">
+          <figcaption>P2 and P3 have jumped to the other team.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p2-3-team-split.html">
+        <div><small>Next step</small><b>Team split</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ball path – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p4-3-ball-path.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-4.html">Phase 4</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 4 · Step 3 of 7</p>
+      <h1>Ball path</h1>
+      <p class="lead">Follow one ball from frame to frame. A Kalman filter predicts where the ball should be next; a detection near that spot corrects it, and when the ball is missing the prediction fills the gap. A filled gap is only drawn once the real ball is found again, so wrong guesses never reach the screen.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_4/03_ball_path.py</li>
+        <li><b>Helper</b> utils/ball_track.py</li>
+        <li><b>New</b> BallTrack, settle_gap()</li>
+        <li><b>Settings</b> MAX_MISSED 8, MAX_JUMP 80 px, MAX_STEP 60 px</li>
+      </ul>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">After a hit</span>
+          <img src="images/p4s3_ball_path.jpg" width="1280" height="720" alt="The ball flying from the far right player towards the net, drawn as a yellow trail that gets thinner with age.">
+          <div class="result">One clean trail, newest point biggest</div>
+          <span class="verdict ok">Path</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">Later in the rally</span>
+          <img src="images/p4s3_ball_path_2.jpg" width="1280" height="720" alt="Another moment of the same rally with the ball's trail.">
+          <div class="result">Gaps filled, only once confirmed</div>
+          <span class="verdict ok">Path</span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="box tile"><b>6</b><span>numbers per ball: position, speed, acceleration</span></div>
+        <div class="box tile hot"><b>+14%</b><span>of rally frames filled with a confirmed ball</span></div>
+        <div class="box tile"><b>8 frames</b><span>longest gap filled (0.3 s)</span></div>
+        <div class="box tile"><b>9 frames</b><span>held back, so every gap is settled before it is drawn</span></div>
+      </div>
+
+      <h2 class="section">The rules</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Fits?</div><p class="what">Within 80 px of the prediction</p><p class="why">The nearest detection to where the ball should be corrects the filter. Anything further away is a different ball, or a mistake.</p></div>
+        <div class="box switch"><div class="code-big">Believable?</div><p class="what">Under 60 px a frame, inside the picture</p><p class="why">A smash is about 40 px a frame. A prediction faster than 60 or off the picture means the track is lost: stop guessing.</p></div>
+        <div class="box switch"><div class="code-big">Confirmed?</div><p class="what">Ball found again</p><p class="why">Frames wait 9 frames before they are shown. If the ball comes back, the guesses become a filled gap; if the track is lost, they are thrown away.</p></div>
+      </div>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code>k = cv2.KalmanFilter(6, 2)
+k.transitionMatrix = np.array([[1, 0, 1, 0, 0.5, 0],
+                               [0, 1, 0, 1, 0, 0.5], ...])</code></pre>
+        <div class="note"><b>1. The filter</b>The state is x, y, speed and acceleration; we only measure x and y. Every frame: position += speed + half the acceleration.</div>
+
+        <pre><code>best = min(detections, key=<span class="k">lambda</span> d: math.dist(d, (px, py)), default=<span class="k">None</span>)
+<span class="k">if</span> best <span class="k">is not None and</span> math.dist(best, (px, py)) &lt;= limit:
+    self.kalman.correct(...)
+    <span class="k">return</span> (*best, <span class="s">"detected"</span>)
+...
+<span class="k">return</span> (px, py, <span class="s">"predicted"</span>)</code></pre>
+        <div class="note"><b>2. BallTrack.update()</b>A detection near the prediction is the ball. Without one, the prediction is used for at most 8 frames, if it is believable.</div>
+
+        <pre><code><span class="k">def</span> settle_gap(confirmed):
+    <span class="k">for</span> item <span class="k">in</span> reversed(waiting):
+        ...
+        item[<span class="s">"ball"</span>] = (x, y, <span class="s">"filled"</span>) <span class="k">if</span> confirmed <span class="k">else None</span></code></pre>
+        <div class="note"><b>3. settle_gap()</b>When the ball is found again (or the track is lost), the guesses since the last detection are kept as a filled gap, or removed so they are never drawn.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_4\03_ball_path.py</code></pre>
+      <p class="caption">The window runs 9 frames (0.36 s) behind the video: the price of never drawing a wrong guess.</p>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">We see where the ball goes, but not when a player hits it, or who.</p>
+          <p class="fix">Next we listen: every racket hit makes a sharp crack. The sound says when; the ball and the players at that moment say who.</p>
+        </div>
+        <figure>
+          <img src="images/p4s3_ball_path.jpg" width="1280" height="720" alt="The ball's path.">
+          <figcaption>A path, but no hits yet.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p4-4-hit-detection.html">
+        <div><small>Next step</small><b>Hit detection</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

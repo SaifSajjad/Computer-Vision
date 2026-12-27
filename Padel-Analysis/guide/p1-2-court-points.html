@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Court points – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-2-court-points.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 1 · Step 2 of 6</p>
+      <h1>Court points</h1>
+      <p class="lead">Click the four corners of the court once, save them to a file, and draw the court on every frame.</p>
+      <ul class="chips">
+        <li><b>Tool</b> tools/select_court_points.py</li>
+        <li><b>Script</b> phase_1/02_court_points.py</li>
+        <li><b>Helper</b> utils/court.py</li>
+        <li><b>Saves</b> court_points.json, court_reference.jpg</li>
+      </ul>
+
+      <a href="images/p1s2_court.jpg"><img class="shot" src="images/p1s2_court.jpg" width="1280" height="720" alt="The main court camera with a yellow outline around the court floor and the four corners labelled far left, far right, near right and near left."></a>
+      <p class="caption">The same four corners, drawn on every frame of the video.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>4</b><span>clicks, done once</span></div>
+        <div class="box tile"><b>1</b><span>small file: court_points.json</span></div>
+        <div class="box tile"><b>10 × 20 m</b><span>the court inside the outline</span></div>
+        <div class="box tile"><b>0</b><span>models to train</span></div>
+      </div>
+
+      <h2 class="section">The tool: click four corners</h2>
+      <p class="hint">Run it once. It opens the video at 11:40 (700 seconds), where the main court camera is on screen.</p>
+      <a href="images/p1s2_tool.jpg"><img class="shot" src="images/p1s2_tool.jpg" width="960" height="540" alt="The tool window. A black bar at the top reads All 4 corners placed, press S to save, and lists the keys. Four yellow dots sit on the corners of the court floor, joined by a yellow outline."></a>
+      <p class="caption">The bar at the top always says which corner to click next.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">Click</td><td>Place the next corner: far left, far right, near right, near left</td></tr>
+            <tr><td class="mono">A / D</td><td>Jump 5 seconds back or forward, to find a frame from the main camera</td></tr>
+            <tr><td class="mono">U / C</td><td>Undo the last corner / clear all four</td></tr>
+            <tr><td class="mono">S</td><td>Save the corners to <code>court_points.json</code> and this frame to <code>court_reference.jpg</code></td></tr>
+            <tr><td class="mono">Q</td><td>Quit without saving</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Far / near</div><p class="what">Far is away from the camera</p><p class="why">Near is the end at the bottom of the picture. Always click in the same order, round the court.</p></div>
+        <div class="box switch"><div class="code-big">The floor</div><p class="what">Click where the floor meets the glass</p><p class="why">That is the edge of the 10 × 20 m playing area. Players stand inside it, and later the four points become exact distances.</p></div>
+        <div class="box switch"><div class="code-big">Saved</div><p class="what">A name for every corner</p><p class="why">Opening the tool again loads the saved corners, so you can fix one without clicking all four.</p></div>
+      </div>
+
+      <h2 class="section">What gets saved</h2>
+      <div class="cards2">
+        <div class="box switch">
+          <div class="code-big">court_points.json</div>
+          <pre><code>{
+    <span class="s">"far left"</span>:   [405, 210],
+    <span class="s">"far right"</span>:  [869, 210],
+    <span class="s">"near right"</span>: [1134, 626],
+    <span class="s">"near left"</span>:  [153, 622]
+}</code></pre>
+          <p class="why">Pixel positions in the 1280 × 720 video: x from the left, y from the top.</p>
+        </div>
+        <div class="box switch">
+          <div class="code-big">court_reference.jpg</div>
+          <p class="what">The frame you clicked on</p>
+          <p class="why">Not needed yet. Step 4 compares every frame with it to tell the main camera from close-ups.</p>
+        </div>
+      </div>
+
+      <h2 class="section">Three ways to find the court, and why we click</h2>
+      <p class="hint">The court has to be found before anything else. These are the options we weighed.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Way</th><th>How</th><th>Good</th><th>Bad</th></tr></thead>
+          <tbody>
+            <tr class="chosen"><td>Click 4 corners</td><td>Once, by hand, with the tool</td><td>Exact, 30 seconds of work, nothing to train, easy to follow</td><td>Must be done again if the main camera moves or for a new venue</td></tr>
+            <tr><td>Find the white lines</td><td>OpenCV edge and line detection on every frame</td><td>No clicking</td><td>Logos, the net, glass reflections and other court colours confuse it. A lot of code for a first step.</td></tr>
+            <tr><td>Train a court model</td><td>Label 150 to 300 frames, train a YOLO keypoint model</td><td>Works for any camera and venue</td><td>Hours of labelling and training before step 2 shows anything</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The main broadcast camera does not move during a match, so four clicks hold for the whole video. On this video they fit every main-camera frame (checked in step 4).</p>
+
+      <h2 class="section">The code in three pieces</h2>
+      <div class="walk">
+        <pre><code><span class="k">def</span> on_mouse(event, x, y, flags, param):
+    <span class="k">if</span> event == cv2.EVENT_LBUTTONDOWN <span class="k">and</span> len(points) &lt; 4:
+        points.append([int(x * scale), int(y * scale)])</code></pre>
+        <div class="note"><b>1. The tool: a click adds a corner</b>The window is smaller than the video, so <code>scale</code> turns a click in the window back into video pixels.</div>
+
+        <pre><code><span class="k">def</span> load_court(path):
+    <span class="k">with</span> open(path) <span class="k">as</span> f:
+        <span class="k">return</span> json.load(f)</code></pre>
+        <div class="note"><b>2. utils/court.py: read the file</b>Gives back a dictionary: corner name → [x, y].</div>
+
+        <pre><code><span class="k">def</span> draw_court(frame, court):
+    outline = np.array(list(court.values()), np.int32)
+    cv2.polylines(frame, [outline], True, COURT_COLOR, 3)</code></pre>
+        <div class="note"><b>3. utils/court.py: draw it</b><code>True</code> closes the shape, so the last corner joins the first. The script calls this on every frame.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python tools\select_court_points.py
+venv\Scripts\python phase_1\02_court_points.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">Fits</b><div class="title">One outline for the whole match</div><span>The main camera does not move, so the outline stays on the court floor.</span></div>
+        <div class="box warn"><b class="big">Always on</b><div class="title">Also on close-ups and replays</div><span>The outline is drawn on every frame, even when the camera shows something else. Step 4 deals with that.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">We know where the court is, but everyone is still counted.</p>
+          <p class="fix">Next we keep only the people standing inside the outline.</p>
+        </div>
+        <figure>
+          <img src="images/p1s2_problem.jpg" width="1280" height="720" alt="The court outline drawn over step 1's result: ten green boxes, six of them outside the court, and the count still reads people: 10.">
+          <figcaption>The outline is there. The count still says 10.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-3-players-only.html">
+        <div><small>Next step</small><b>Players only</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

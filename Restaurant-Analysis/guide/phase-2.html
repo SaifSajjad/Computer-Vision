@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 2: Table logic in Python – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="phase-2.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Phase 2</p>
+
+      <p class="eyebrow">Phase 2 · 7 steps</p>
+      <h1>Table logic in Python</h1>
+      <p class="lead">Seven scripts that turn “people in the room” into “guests at each table, and for how long”.</p>
+
+      <ul class="chips">
+        <li><b>Folder</b> phase_2</li>
+        <li><b>Helpers</b> utils</li>
+        <li><b>Tables</b> tables.json, table_tops.json</li>
+      </ul>
+
+      <div class="step-cards">
+        <a class="box step-card" href="p2-1-remove-duplicates.html">
+          <img src="images/p2s1_550.jpg" width="1280" height="720" alt="Four people with green boxes. A red line shows a second box on the seated man that was removed.">
+          <div class="body">
+            <div class="n">Step 1</div>
+            <div class="t">Remove duplicates</div>
+            <dl><dt>You add</dt><dd>A filter for doubled boxes</dd><dt>You get</dt><dd>One box per person, checked at 9 moments</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-2-table-occupancy.html">
+          <img src="images/p2s2_1250.jpg" width="1280" height="720" alt="Six table tops tinted green or red. The two with guests are red.">
+          <div class="body">
+            <div class="n">Step 2</div>
+            <div class="t">Table occupancy</div>
+            <dl><dt>You add</dt><dd>The outline of every table</dd><dt>You get</dt><dd>Red tables and green tables</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-3-occupancy-timer.html">
+          <img src="images/p2s3_1250.jpg" width="1280" height="720" alt="Two red tables with guests and four green ones.">
+          <div class="body">
+            <div class="n">Step 3</div>
+            <div class="t">Occupancy timer</div>
+            <dl><dt>You add</dt><dd>A 3 second wait before a table turns red</dd><dt>You get</dt><dd>30 colour changes become 4</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-4-standing-filter.html">
+          <img src="images/p2s4_300.jpg" width="1280" height="720" alt="A staff member stands at Table 1 and the table stays green.">
+          <div class="body">
+            <div class="n">Step 4</div>
+            <div class="t">Standing filter</div>
+            <dl><dt>You add</dt><dd>A pose model that knows who is standing</dd><dt>You get</dt><dd>Waiters no longer occupy tables</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-5-people-per-table.html">
+          <img src="images/p2s5_1250.jpg" width="1280" height="720" alt="A big 4 on the group's table and a 2 on the couple's table.">
+          <div class="body">
+            <div class="n">Step 5</div>
+            <div class="t">People per table</div>
+            <dl><dt>You add</dt><dd>A count of sitting people per table</dd><dt>You get</dt><dd>“Guests: 6 / 24 seats”</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-6-locked-count.html">
+          <img src="images/p2s6_1250.jpg" width="1280" height="720" alt="The same picture: 4 on one table and 2 on the other.">
+          <div class="body">
+            <div class="n">Step 6</div>
+            <div class="t">Locked count</div>
+            <dl><dt>You add</dt><dd>A count that is hard to change</dd><dt>You get</dt><dd>4 stays 4, even when a guest is missed</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p2-7-table-timer.html">
+          <img src="images/p2s7_1290.jpg" width="1280" height="720" alt="Each red table shows its guest count and a timer: 4 and 0:08, 2 and 0:29.">
+          <div class="body">
+            <div class="n">Step 7</div>
+            <div class="t">Table timer</div>
+            <dl><dt>You add</dt><dd>The moment each visit started</dd><dt>You get</dt><dd>A live timer on every table</dd></dl>
+          </div>
+        </a>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Where Phase 2 ends</span>
+          <p class="headline">It lives in one window on one computer, and forgets everything when it closes.</p>
+          <p class="fix">Phase 3 puts it in a browser that any device on the Wi-Fi can open, then saves every visit to a database.</p>
+        </div>
+        <figure>
+          <img src="images/p2s7_1250.jpg" width="1280" height="720" alt="The finished Phase 2 picture: two red tables with a guest count and a timer on each, shown in a plain video window.">
+          <figcaption>Good numbers, but only on this screen and only for now.</figcaption>
+        </figure>
+      </div>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

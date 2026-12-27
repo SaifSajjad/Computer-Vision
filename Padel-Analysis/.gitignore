@@ -1,0 +1,38 @@
+# Local environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+.coverage
+htmlcov/
+.setup-tmp/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Credentials and machine-specific settings
+.env
+.env.*
+*.pem
+*.key
+*.log
+
+# Assets are supplied separately; see docs/ASSETS.md.
+*.pt
+*.onnx
+*.engine
+*.mp4
+*.avi
+*.mov
+*.mkv
+datasets/
+runs/
+results/*
+!results/README.md
+
+# Temporary exports
+*.zip
+*.tmp

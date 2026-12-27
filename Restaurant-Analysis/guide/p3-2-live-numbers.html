@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live numbers – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-2-live-numbers.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 3 · Step 2 of 4</p>
+      <h1>Live numbers</h1>
+      <p class="lead">Send the numbers next to the video, and let the page draw stat cards and a floor plan.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_3/02_live_numbers.py</li>
+        <li><b>Page</b> phase_3/web/step_2</li>
+        <li><b>New</b> /stats</li>
+        <li><b>Port</b> 8000</li>
+      </ul>
+
+      <a href="images/p3s2_page.jpg"><img class="shot" src="images/p3s2_page.jpg" width="1280" height="720" alt="The dashboard. On the left the video. On the right four cards reading 2 of 6 tables, 6 of 24 covers, 25% seat utilization and 11 seconds average seated time, and under them a floor plan with six tables, two of them red."></a>
+      <p class="caption">The video on the left is still a picture. Everything on the right is drawn by the page from numbers.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>5</b><span>files a number passes through</span></div>
+        <div class="box tile"><b>1 s</b><span>between two requests</span></div>
+        <div class="box tile"><b>4</b><span>stat cards</span></div>
+        <div class="box tile hot"><b>6</b><span>tables on the floor plan</span></div>
+      </div>
+
+      <h2 class="section">From which file to which file</h2>
+      <p class="hint">A number is made in Python and ends up on the page. It passes through five files on the way.</p>
+      <div class="box dia">
+        <svg viewBox="0 0 760 290" role="img" aria-label="The numbers travel through five files. On your computer: utils/seats.py works out the seats, utils/pipeline.py collects all numbers of one frame, and phase_3/02_live_numbers.py keeps them. In the browser: app.js asks for the address /stats once a second, gets the numbers as JSON and writes them into index.html, the page you see.">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip" d="M0,0 L10,5 L0,10z"/></marker></defs>
+          <text class="lane" x="20" y="22">PYTHON · ON YOUR COMPUTER</text>
+          <rect class="ask" x="20" y="40" width="180" height="62" rx="10"/><text class="q" x="110.0" y="68.0" text-anchor="middle">utils/seats.py</text><text x="110.0" y="86.0" text-anchor="middle">which seats are taken</text><circle class="num" cx="20" cy="40" r="13"/><text class="numtext" x="20" y="45" text-anchor="middle">1</text>
+          <rect class="ask" x="250" y="40" width="200" height="62" rx="10"/><text class="q" x="350.0" y="68.0" text-anchor="middle">utils/pipeline.py</text><text x="350.0" y="86.0" text-anchor="middle">all the numbers of one frame</text><circle class="num" cx="250" cy="40" r="13"/><text class="numtext" x="250" y="45" text-anchor="middle">2</text>
+          <rect class="stand" x="500" y="40" width="240" height="62" rx="10"/><text class="q" x="620.0" y="68.0" text-anchor="middle">phase_3/02_live_numbers.py</text><text x="620.0" y="86.0" text-anchor="middle">keeps them, answers /stats</text><circle class="num" cx="500" cy="40" r="13"/><text class="numtext" x="500" y="45" text-anchor="middle">3</text>
+          <text class="lane" x="20" y="200">JAVASCRIPT · IN THE BROWSER, ON ANY DEVICE</text>
+          <rect class="ask" x="500" y="216" width="240" height="62" rx="10"/><text class="q" x="620.0" y="244.0" text-anchor="middle">web/step_2/app.js</text><text x="620.0" y="262.0" text-anchor="middle">asks, then fills in the page</text><circle class="num" cx="500" cy="216" r="13"/><text class="numtext" x="500" y="221" text-anchor="middle">4</text>
+          <rect class="ask" x="170" y="216" width="250" height="62" rx="10"/><text class="q" x="295.0" y="244.0" text-anchor="middle">web/step_2/index.html</text><text x="295.0" y="262.0" text-anchor="middle">the cards and the floor plan</text><circle class="num" cx="170" cy="216" r="13"/><text class="numtext" x="170" y="221" text-anchor="middle">5</text>
+          <g class="flowline">
+            <line x1="200" y1="71" x2="242" y2="71" marker-end="url(#ah)"/><line x1="450" y1="71" x2="492" y2="71" marker-end="url(#ah)"/>
+            <line x1="590" y1="216" x2="590" y2="110" marker-end="url(#ah)"/><line x1="650" y1="102" x2="650" y2="208" marker-end="url(#ah)"/>
+            <line x1="500" y1="247" x2="428" y2="247" marker-end="url(#ah)"/>
+          </g>
+          <text x="580" y="156" text-anchor="end">asks for /stats,</text><text x="580" y="174" text-anchor="end">once a second</text>
+          <text x="660" y="156">answers</text><text x="660" y="174">with JSON</text>
+        </svg>
+      </div>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1 → 2</div><p class="what">Phase 2 collects its numbers</p><p class="why">For every frame, <code>run_pipeline()</code> puts what it knows into one dictionary called <code>info</code>, and hands it over together with the picture.</p></div>
+        <div class="box switch"><div class="code-big">2 → 3</div><p class="what">The server keeps the newest</p><p class="why">The video thread stores <code>info</code> in the shared box, next to the JPEG. In step 1 it was thrown away.</p></div>
+        <div class="box switch"><div class="code-big">3 → 4 → 5</div><p class="what">The page asks for it</p><p class="why">Once a second <code>app.js</code> asks for <code>/stats</code>, gets the numbers as text, and writes them into the cards and the floor plan.</p></div>
+      </div>
+      <p class="caption">The video still travels as pictures through <code>/video</code>, exactly as in step 1. The numbers take this second road.</p>
+
+      <h2 class="section">Where each number comes from</h2>
+      <p class="hint">Nothing here is new. Every value was already worked out in Phase 2. It is now also written down as a number.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>In <code>info</code></th><th>What it says</th><th>Made in</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">occupied</td><td>Is the table taken? True or False</td><td>Occupancy timer + standing filter</td></tr>
+            <tr><td class="mono">guests</td><td>How many guests sit there</td><td>Locked count</td></tr>
+            <tr><td class="mono">seconds</td><td>Taken: how long they have been seated. Free: how long it has been free</td><td>Table timer</td></tr>
+            <tr><td class="mono">seats_taken</td><td>Which seats, as numbers: <code>[1, 3]</code></td><td><b>New:</b> utils/seats.py</td></tr>
+            <tr><td class="mono">shape</td><td>“round” or “square”, for the drawing</td><td><b>New:</b> counted from the corner points in table_tops.json</td></tr>
+            <tr><td class="mono">occupied_tables, guests, seats</td><td>The totals for the whole room</td><td>Added up at the end of each frame</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">What /stats sends</h2>
+      <p class="hint">The same dictionary, turned into text in a format called JSON. This is a shortened answer from the moment in the picture at the top.</p>
+      <pre><code>{
+  "occupied_tables": 2, "total_tables": 6,
+  "guests": 6, "seats": 24, "seats_per_table": 4,
+  "tables": {
+    "Table 3": {"occupied": true,  "guests": 2, "seconds": 21, "shape": "square", "seats_taken": [1, 3]},
+    "Table 4": {"occupied": true,  "guests": 4, "seconds": 1,  "shape": "round",  "seats_taken": [0, 1, 2, 3]},
+    "Table 5": {"occupied": false, "guests": 0, "seconds": 35, "shape": "square", "seats_taken": []}
+  }
+}</code></pre>
+      <p class="caption">Python’s <code>True</code> becomes <code>true</code> and a list stays a list. JavaScript can read this without any extra work.</p>
+
+      <h2 class="section">How the taken seats are found</h2>
+      <p class="hint">The camera does not know about chairs. It only knows where the table is and where each guest is. That is enough.</p>
+      <div class="pose-grid">
+        <div class="box dia">
+          <svg viewBox="58 22 264 256" role="img" aria-label="A round table seen from above with four seats: seat 0 at the top, seat 1 on the right, seat 2 at the bottom and seat 3 on the left. Two guests are marked with dots, one to the left and one to the right of the table. A line runs from the middle of the table to each guest, and the seats those lines point at, 1 and 3, are marked as taken.">
+          <circle class="ask" cx="190" cy="150" r="58"/>
+          <rect class="seat-off" x="165" y="52" width="50" height="16" rx="6"/><text x="190" y="42" text-anchor="middle">seat 0</text><rect class="seat-on" x="272" y="125" width="16" height="50" rx="6"/><text x="280" y="116" text-anchor="middle">seat 1</text><rect class="seat-off" x="165" y="232" width="50" height="16" rx="6"/><text x="190" y="266" text-anchor="middle">seat 2</text><rect class="seat-on" x="92" y="125" width="16" height="50" rx="6"/><text x="100" y="116" text-anchor="middle">seat 3</text>
+          <line class="aim" x1="190" y1="150" x2="262" y2="168"/><line class="aim" x1="190" y1="150" x2="118" y2="136"/>
+          <circle class="pt" cx="190" cy="150" r="5"/>
+          <circle class="torso-pt" cx="262" cy="168" r="9"/><circle class="torso-pt" cx="118" cy="136" r="9"/>
+        </svg>
+        </div>
+        <div class="parts">
+          <div class="box part"><span class="n">1</span><span class="name">Direction</span><span class="value">From the table to the guest</span><span class="why">A line from the middle of the table top to the centre of each guest’s box. Its direction is an angle.</span></div>
+          <div class="box part"><span class="n">2</span><span class="name">Nearest seat</span><span class="value">The seat that line points at</span><span class="why">The seats sit in a ring: seat 0 at the top of the picture, then clockwise. Best matches are handed out first, and no seat is given twice.</span></div>
+          <div class="box part"><span class="n">3</span><span class="name">Keep it steady</span><span class="value">A score for every seat</span><span class="why">The score rises while a guest is seen there and fades slowly when not. The seats with the highest scores are shown, as many as the locked guest count.</span></div>
+        </div>
+      </div>
+      <p class="caption">The couple in the video sit to the left and right of their table, so the answer is <code>[1, 3]</code>. With four guests at a table of four it is always <code>[0, 1, 2, 3]</code>.</p>
+
+      <h2 class="section">What the page does with the numbers</h2>
+      <p class="hint">The browser does a little arithmetic of its own for the four cards.</p>
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">Four cards</span>
+          <img src="images/p3s2_cards.jpg" width="547" height="205" alt="Four cards: Occupied Tables 2 of 6, Guests Seated 6 of 24 covers, Seat Utilization 25%, Avg Seated Time 11 sec.">
+          <div class="result">Filled in by <b>drawSummary()</b> in app.js</div>
+        </div>
+        <div class="box pic-card">
+          <span class="when">Floor plan</span>
+          <img src="images/p3s2_plan.jpg" width="547" height="310" alt="A drawn floor plan with six tables in two rows. Tables 03 and 04 are red and show 2/4 and 4/4. The seats that are taken are dark red.">
+          <div class="result">Drawn by <b>drawFloorPlan()</b> in app.js</div>
+        </div>
+      </div>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">25%</div><p class="what">Seat utilization</p><p class="why">Guests ÷ seats × 100. Here 6 ÷ 24.</p></div>
+        <div class="box switch"><div class="code-big">11 sec</div><p class="what">Average seated time</p><p class="why">The <code>seconds</code> of the occupied tables, averaged. Here 21 and 1.</p></div>
+        <div class="box switch"><div class="code-big">4 available</div><p class="what">Free tables</p><p class="why">All tables minus the occupied ones. Here 6 − 2.</p></div>
+      </div>
+      <p class="caption">For the floor plan the page draws one shape per table, round or square as <code>shape</code> says, red when <code>occupied</code> is true. A seat is coloured when its number is in <code>seats_taken</code>. The tables are laid out in an even grid, not as a map of the room.</p>
+
+      <h2 class="section">The code in six pieces</h2>
+      <p class="hint">In the order the numbers travel. The file is named in each title.</p>
+
+      <div class="walk">
+        <pre><code>direction = math.degrees(math.atan2(y - table_y, x - table_x))
+
+pairs.append((angle_between(direction, seat_angle(seat, seat_count)),
+              person, seat))
+pairs.sort()</code></pre>
+        <div class="note"><b>1. utils/seats.py: match guests to seats</b><code>atan2</code> turns “how far right, how far down” into an angle. Every guest is paired with every seat, and the pairs are sorted so the closest come first.</div>
+
+        <pre><code>info["tables"][name] = {"occupied": True,
+                        "guests": locked_count[name],
+                        "seconds": seconds}
+
+taken_now = find_seats(table_centers[name], seated, seat_count)
+info["tables"][name]["seats_taken"] = steady_seats(
+    seat_scores[name], taken_now, info["tables"][name]["guests"])</code></pre>
+        <div class="note"><b>2. utils/pipeline.py: one entry per table</b>The values Phase 2 already had, written into the dictionary. Then the seats are added.</div>
+
+        <pre><code>info["occupied_tables"] = sum(table["occupied"] for table in info["tables"].values())
+info["guests"] = sum(table["guests"] for table in info["tables"].values())
+info["seats"] = settings["seats_per_table"] * len(tables)
+
+yield frame, info</code></pre>
+        <div class="note"><b>3. utils/pipeline.py: the totals</b>Added up from the tables, then handed over with the picture.</div>
+
+        <pre><code>latest["jpeg"] = jpeg.tobytes()
+latest["info"] = info
+latest["number"] += 1</code></pre>
+        <div class="note"><b>4. 02_live_numbers.py: keep the numbers</b>One new line in the video thread. The newest <code>info</code> waits in the shared box until a browser asks.</div>
+
+        <pre><code>@app.get("/stats")
+def stats():
+    if latest["info"] is None:
+        return {"ready": False}
+    return {"ready": True, **latest["info"],
+            "processing_fps": latest["processing_fps"]}</code></pre>
+        <div class="note"><b>5. 02_live_numbers.py: a second address</b>Return a dictionary and FastAPI turns it into JSON. <code>**</code> unpacks everything in <code>info</code> into the answer. Shortened here: the script adds a few more values.</div>
+
+        <pre><code>async function refresh() {
+  stats = await (await fetch("/stats")).json();
+  drawSummary();
+  drawFloorPlan();
+}
+
+setInterval(refresh, 1000);</code></pre>
+        <div class="note"><b>6. app.js: ask and draw</b><code>fetch</code> asks for the address, <code>.json()</code> reads the answer, the two draw functions put it on the page. <code>setInterval</code> repeats it every 1,000 milliseconds. Shortened here.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\02_live_numbers.py</code></pre>
+      <p class="caption">Then open http://localhost:8000. You can also open http://localhost:8000/stats to see the raw numbers.</p>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">1 s</b><div class="title">The numbers follow the video</div><span>Cards, floor plan and seats are redrawn every second.</span></div>
+        <div class="box warn"><b class="big">Running: 44s</b><div class="title">It only knows this moment</div><span>Stop the server and every number is gone. Nothing was written down.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Nothing is remembered. How busy was lunch? It cannot say.</p>
+          <p class="fix">Next every finished visit is written into a database.</p>
+        </div>
+        <figure>
+          <img src="images/p3s2_cards.jpg" width="547" height="205" alt="The four stat cards with the numbers of this moment only.">
+          <figcaption>Right now, yes. An hour ago, no.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-3-database.html">
+        <div><small>Next step</small><b>Database</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

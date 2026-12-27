@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Database – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p3-3-database.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-3.html">Phase 3</a><span class="sep">›</span>Step 3</p>
+
+      <p class="eyebrow">Phase 3 · Step 3 of 4</p>
+      <h1>Database</h1>
+      <p class="lead">Write every finished visit into a database, and add a History page that reads it back.</p>
+
+      <ul class="chips">
+        <li><b>Script</b> phase_3/03_database.py</li>
+        <li><b>Helper</b> utils/database.py</li>
+        <li><b>File</b> restaurant.db</li>
+        <li><b>New</b> /visits, /history</li>
+      </ul>
+
+      <a href="images/p3s3_history.jpg"><img class="shot" src="images/p3s3_history.jpg" width="1280" height="760" alt="The History page. Two step graphs on the left, Guests Seated and Occupied Tables over the last five minutes. On the right a table per dining table (Table 03: 2 visits, 29 s average; Table 04: 2 visits, 9 s average) and a list of four recent visits."></a>
+      <p class="caption">The new History page after the clip has played twice. Every number on it comes from the database.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>2</b><span>tables in the database</span></div>
+        <div class="box tile"><b>5 s</b><span>between two snapshots</span></div>
+        <div class="box tile hot"><b>4</b><span>visits saved in two plays</span></div>
+        <div class="box tile"><b>0</b><span>things to install: SQLite comes with Python</span></div>
+      </div>
+
+      <h2 class="section">Two tables in one file</h2>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">visits</div><p class="what">One row for every finished visit</p><p class="why">Table, start, end, seconds and guests. Written when the table is free again.</p></div>
+        <div class="box switch"><div class="code-big">snapshots</div><p class="what">One row every 5 seconds</p><p class="why">The time, the occupied tables and the guests. The graphs are drawn from these.</p></div>
+      </div>
+
+      <h2 class="section">Real rows</h2>
+      <p class="hint">The <code>visits</code> table after two plays of the clip.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>id</th><th>table_name</th><th>started</th><th>ended</th><th>seconds</th><th>guests</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Table 3</td><td>2026-10-12 20:00:44</td><td>2026-10-12 20:01:13</td><td>29</td><td>2</td></tr>
+            <tr><td>2</td><td>Table 4</td><td>2026-10-12 20:01:05</td><td>2026-10-12 20:01:14</td><td>9</td><td>4</td></tr>
+            <tr><td>3</td><td>Table 3</td><td>2026-10-12 20:01:39</td><td>2026-10-12 20:02:08</td><td>29</td><td>2</td></tr>
+            <tr><td>4</td><td>Table 4</td><td>2026-10-12 20:02:00</td><td>2026-10-12 20:02:09</td><td>9</td><td>4</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">When is a visit saved?</h2>
+
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Guests sit</div><p class="what">Remember it</p><p class="why">Keep the table’s guests and seconds in a dictionary while the visit goes on.</p></div>
+        <div class="box switch"><div class="code-big">2. Table is free</div><p class="what">Write one row</p><p class="why">The visit is over, so it goes into the database.</p></div>
+        <div class="box switch"><div class="code-big">3. Clip ends</div><p class="what">Close what is open</p><p class="why">Guests still seated when the recording ends are saved too.</p></div>
+      </div>
+
+      <h2 class="section">The code in four pieces</h2>
+      <p class="hint">Only what changed from step 2.</p>
+
+      <div class="walk">
+        <pre><code>db.execute("""
+    CREATE TABLE IF NOT EXISTS visits (
+        id         INTEGER PRIMARY KEY,
+        table_name TEXT,
+        started    TEXT,
+        ended      TEXT,
+        seconds    INTEGER,
+        guests     INTEGER
+    )""")</code></pre>
+        <div class="note"><b>1. Make the table</b>In <code>utils/database.py</code>. This is SQL, the language of databases. <code>IF NOT EXISTS</code> makes it safe to run on every start.</div>
+
+        <pre><code>for name, table in info["tables"].items():
+    if table["occupied"] and table["guests"] &gt; 0:
+        visits[name] = {"guests": table["guests"], "seconds": table["seconds"]}
+    elif not table["occupied"] and name in visits:
+        visit = visits.pop(name)
+        database.save_visit(name, visit["seconds"], visit["guests"])</code></pre>
+        <div class="note"><b>2. Spot the end of a visit</b>A table that had guests a moment ago and is free now: that visit is finished.</div>
+
+        <pre><code>if time.time() - last_snapshot &gt;= SNAPSHOT_SECONDS:
+    database.save_snapshot(info["occupied_tables"], info["guests"])
+    last_snapshot = time.time()</code></pre>
+        <div class="note"><b>3. A snapshot every 5 seconds</b>Two numbers and the time. Enough to draw how busy the room was.</div>
+
+        <pre><code>SELECT table_name,
+       COUNT(*)            AS visits,
+       ROUND(AVG(seconds)) AS average_seconds
+FROM visits
+GROUP BY table_name</code></pre>
+        <div class="note"><b>4. Let the database count</b>One question in SQL gives the visits and the average time for every table. The History page shows the answer.</div>
+
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_3\03_database.py</code></pre>
+      <p class="caption">Then open http://localhost:8000 and click History. To start with an empty history, delete restaurant.db.</p>
+
+      <h2 class="section">What to notice</h2>
+
+      <div class="notice">
+        <div class="box good"><b class="big">29 s</b><div class="title">It agrees with Phase 2</div><span>The couple’s visit is saved as 29 seconds. The timer on the video read 0:29.</span></div>
+        <div class="box good"><b class="big">Still there</b><div class="title">It survives a restart</div><span>Stop the server, start it again, and the History page shows the same visits.</span></div>
+        <div class="box warn"><b class="big">2 + 2</b><div class="title">The clip repeats</div><span>The demo video starts again when it ends, so the same two visits are saved on every play.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">To change a waiting time you still have to edit the code and restart.</p>
+          <p class="fix">The full dashboard puts the settings on a page of their own, and adds an activity log.</p>
+        </div>
+        <figure>
+          <img src="images/p3s4_settings.jpg" width="1280" height="1000" alt="The Settings page of the full dashboard: every number from the top of the scripts as a field in a form.">
+          <figcaption>Where the settings are going next.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-4-full-dashboard.html">
+        <div><small>Next step</small><b>Full dashboard</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Court view check – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p1-5-court-view-check.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-1.html">Phase 1</a><span class="sep">›</span>Step 5</p>
+
+      <p class="eyebrow">Phase 1 · Step 5 of 6</p>
+      <h1>Court view check</h1>
+      <p class="lead">Compare the court area of every frame with the frame we clicked the corners on. If it does not look the same, the main camera is not on screen: skip the frame.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_1/05_court_view_check.py</li>
+        <li><b>Helper</b> utils/court.py</li>
+        <li><b>New</b> court_layout(), court_view_score()</li>
+        <li><b>Uses</b> court_reference.jpg</li>
+      </ul>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">13:58 · main camera</span>
+          <img src="images/p1s5_kept.jpg" width="1280" height="720" alt="The main court camera with four green player boxes. The panel reads players: 4, ignored: 6, and court view 0.83.">
+          <div class="result">Score <b>0.83</b>, over 0.5: players are counted</div>
+          <span class="verdict ok">Kept</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">7:28 · close-up</span>
+          <img src="images/p1s5_skipped.jpg" width="1280" height="720" alt="The close-up of players hugging at the net, darkened, with the text not court view, skipped, score minus 0.05.">
+          <div class="result">Score <b>−0.05</b>: no players counted</div>
+          <span class="verdict off">Skipped</span>
+        </div>
+      </div>
+      <p class="caption">The close-up that still gave “players: 3” after step 4 is now skipped.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>900</b><span>frames checked, one per second</span></div>
+        <div class="box tile hot"><b>900</b><span>decided right</span></div>
+        <div class="box tile"><b>0</b><span>frames scored between 0.30 and 0.75</span></div>
+        <div class="box tile"><b>1.6 ms</b><span>per frame, no model needed</span></div>
+      </div>
+
+      <h2 class="section">Four ways to tell the main camera, measured</h2>
+      <p class="hint">Each one ran on one frame per second of the whole 15 minute video: 567 main-camera frames, 333 others.</p>
+
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Way</th><th>Main camera when…</th><th class="num">Right</th><th class="num">Let through wrongly</th><th class="num">Skipped wrongly</th></tr></thead>
+          <tbody>
+            <tr><td>Colour histogram</td><td>the colours inside the outline match the reference frame (0.5 or more)</td><td class="num">82%</td><td class="num">10</td><td class="num">154</td></tr>
+            <tr><td>Player count</td><td>2 to 4 people have their feet inside the outline</td><td class="num">86%</td><td class="num">98</td><td class="num">32</td></tr>
+            <tr><td>Blue floor</td><td>more than 55% of the outline is court blue</td><td class="num">97%</td><td class="num">27</td><td class="num">0</td></tr>
+            <tr class="chosen"><td>Layout</td><td>the black-and-white picture inside the outline matches the reference frame (0.5 or more)</td><td class="num">100%</td><td class="num">0</td><td class="num">0</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption"><b>How we know which answer is right:</b> wherever the four ways disagreed, we looked at the frame ourselves. That was all 134 such frames that are not the main camera, and 96 of the 180 such main-camera frames. Layout matched our eyes on every one.</p>
+
+      <h2 class="section">Where the other three go wrong</h2>
+      <div class="cards3">
+        <div class="box pic-card">
+          <span class="big">0.40</span>
+          <img src="images/p1s5_fail_colour.jpg" width="640" height="360" alt="The main camera during a different match at 5:00. The outline fits the court, but the blue looks a little different from the reference frame.">
+          <div class="result"><b>Colour histogram</b> at 5:00. A real main-camera frame, from a different match. The lighting is a little different.</div>
+          <span class="verdict off">Skips 154 good frames</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">56%</span>
+          <img src="images/p1s5_fail_blue.jpg" width="640" height="360" alt="A higher, wider camera at 2:13. The yellow outline does not fit the court: it covers the floor and the wall behind it.">
+          <div class="result"><b>Blue floor</b> at 2:13. Another camera, higher and wider. The outline does not fit, but there is still plenty of blue inside it.</div>
+          <span class="verdict off">Lets 27 wrong frames in</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">3</span>
+          <img src="images/p1s5_fail_players.jpg" width="640" height="360" alt="A camera from behind the court at 4:28. The outline covers part of the court and three players have their feet inside it.">
+          <div class="result"><b>Player count</b> at 4:28. A camera behind the court, but three players happen to stand inside the outline.</div>
+          <span class="verdict off">Lets 98 wrong frames in</span>
+        </div>
+      </div>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Why not blue?</div><p class="what">97% is close, and it is simple</p><p class="why">But it lets through other cameras where the outline does not fit, and it only works on blue courts. Courts can be green, red or grey.</p></div>
+        <div class="box switch"><div class="code-big">Why layout?</div><p class="what">It checks what we really need</p><p class="why">The question is not “is there a court?” but “do my four corners fit this picture?”. Layout answers that, on any court colour.</p></div>
+      </div>
+
+      <h2 class="section">How the layout check works</h2>
+      <p class="hint">Four small steps turn the court area of a frame into a fingerprint. Then two fingerprints are compared.</p>
+      <div class="cards4">
+        <div class="box switch"><div class="code-big">1. Cut</div><p class="why">Take the rectangle around the court outline.</p></div>
+        <div class="box switch"><div class="code-big">2. Grey</div><p class="why">Drop colour. A slightly different blue no longer matters.</p></div>
+        <div class="box switch"><div class="code-big">3. Shrink</div><p class="why">To 96 × 64 pixels. Players and the ball almost vanish. Lines, net and walls stay.</p></div>
+        <div class="box switch"><div class="code-big">4. Even out</div><p class="why">Remove overall brightness and contrast, so a darker broadcast still matches.</p></div>
+      </div>
+
+      <div class="cards4">
+        <div class="box pic-card">
+          <span class="big">1.00</span>
+          <img src="images/p1s5_src_ref.jpg" width="384" height="216" alt="The reference frame at 11:40 with the court outline.">
+          <img src="images/p1s5_fp_ref.jpg" width="384" height="256" alt="Its fingerprint: a small black-and-white picture of the court, with the net, the lines and the far wall clearly visible.">
+          <div class="result">The reference itself</div>
+        </div>
+        <div class="box pic-card">
+          <span class="big">0.80</span>
+          <img src="images/p1s5_src_match2.jpg" width="384" height="216" alt="The main camera during the other match at 5:00.">
+          <img src="images/p1s5_fp_match2.jpg" width="384" height="256" alt="Its fingerprint looks almost the same as the reference: same net, same lines, same wall.">
+          <div class="result">Other match, same camera</div>
+          <span class="verdict ok">Kept</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">−0.05</span>
+          <img src="images/p1s5_src_closeup.jpg" width="384" height="216" alt="The close-up at 7:28.">
+          <img src="images/p1s5_fp_closeup.jpg" width="384" height="256" alt="Its fingerprint shows big blurry shapes of people and no court lines.">
+          <div class="result">Close-up</div>
+          <span class="verdict off">Skipped</span>
+        </div>
+        <div class="box pic-card">
+          <span class="big">−0.06</span>
+          <img src="images/p1s5_src_wide.jpg" width="384" height="216" alt="The higher, wider camera at 2:13.">
+          <img src="images/p1s5_fp_wide.jpg" width="384" height="256" alt="Its fingerprint shows a court, but the lines and the net are in different places.">
+          <div class="result">Other camera</div>
+          <span class="verdict off">Skipped</span>
+        </div>
+      </div>
+      <p class="caption">The score is a correlation: 1 means the same picture, 0 means unrelated. The wide camera still shows a court, but its lines are in other places, so it scores like a close-up.</p>
+
+      <h2 class="section">The score through the whole video</h2>
+      <p class="hint">One dot per second. Move the mouse over the chart to read a second.</p>
+      <div class="box chart" id="score-chart"></div>
+      <div class="chart-key">
+        <span><i class="kept"></i>Main camera, kept (567)</span>
+        <span><i class="skipped"></i>Skipped (333)</span>
+        <span><i class="cut"></i>Cut-off 0.5</span>
+      </div>
+      <p class="caption">Main-camera frames sit between 0.75 and 1.0, everything else between −0.28 and 0.30. The cut-off at 0.5 is in the middle of an empty band, so it does not need fine tuning.</p>
+
+      <h2 class="section">The code in four pieces</h2>
+      <p class="hint">Two new functions in <code>utils/court.py</code>, and an <code>if</code> around the work of steps 3 and 4.</p>
+      <div class="walk">
+        <pre><code>x, y, w, h = cv2.boundingRect(outline)
+gray = cv2.cvtColor(frame[y:y + h, x:x + w],
+                    cv2.COLOR_BGR2GRAY)
+small = cv2.resize(gray, LAYOUT_SIZE,
+                   interpolation=cv2.INTER_AREA)</code></pre>
+        <div class="note"><b>1. court_layout(): cut, grey, shrink</b><code>boundingRect</code> gives the rectangle around the outline. <code>INTER_AREA</code> averages pixels when shrinking, which smooths away small details.</div>
+
+        <pre><code>pixels = small[mask &gt; 0]
+pixels = pixels - pixels.mean()
+<span class="k">return</span> pixels / np.linalg.norm(pixels)</code></pre>
+        <div class="note"><b>2. court_layout(): even out</b>Keep only pixels inside the outline. Subtracting the average removes brightness. Dividing by the length removes contrast.</div>
+
+        <pre><code><span class="k">def</span> court_view_score(frame, court, reference_layout):
+    <span class="k">return</span> float(np.dot(court_layout(frame, court),
+                        reference_layout))</code></pre>
+        <div class="note"><b>3. court_view_score()</b>Multiply the two fingerprints pixel by pixel and add up. After step 2 that sum is the correlation, from −1 to 1.</div>
+
+        <pre><code>reference = cv2.imread(REFERENCE_PATH)
+reference_layout = court_layout(reference, court)
+...
+score = court_view_score(frame, court, reference_layout)
+<span class="k">if</span> score &lt; COURT_VIEW_SCORE:
+    <span class="c"># darken, write "not court view - skipped"</span>
+<span class="k">else</span>:
+    <span class="c"># steps 3 and 4: YOLO, duplicates, feet, count</span></code></pre>
+        <div class="note"><b>4. The script</b>The reference fingerprint is made once, before the loop. Skipped frames never reach YOLO, which also saves time.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_1\05_court_view_check.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">333</b><div class="title">Frames skipped, all correctly</div><span>Close-ups, replays from other angles, the bench, logos and crowd shots.</span></div>
+        <div class="box warn"><b class="big">1 camera</b><div class="title">Tied to one set of corners</div><span>A venue where the main camera stands somewhere else would score low everywhere. Click new corners for it with the tool.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">We know who is on court, but only in pixels. A metre at the far end is half as long as at the near end.</p>
+          <p class="fix">Next we turn the four corners into a top-down map of the court, so every player gets a position in metres.</p>
+        </div>
+        <figure>
+          <img src="images/p1s5_problem.jpg" width="1280" height="720" alt="The court with its far edge marked 10 m = 464 px and its near edge marked 10 m = 981 px.">
+          <figcaption>The same 10 metres: 464 pixels far, 981 near.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p1-6-top-down-court.html">
+        <div><small>Next step</small><b>Top-down court</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

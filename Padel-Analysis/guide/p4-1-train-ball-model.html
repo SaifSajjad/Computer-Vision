@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Train a ball model – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p4-1-train-ball-model.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-4.html">Phase 4</a><span class="sep">›</span>Step 1</p>
+
+      <p class="eyebrow">Phase 4 · Step 1 of 7</p>
+      <h1>Train a ball model</h1>
+      <p class="lead">Teach yolo11n one new thing: what a padel ball looks like. Two public padel ball datasets from Roboflow, merged into one class, trained on the GPU while you watch the progress.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_4/01_train_ball_model.py</li>
+        <li><b>Once before</b> tools/prepare_ball_dataset.py</li>
+        <li><b>Out</b> models/ball_yolo11n.pt</li>
+        <li><b>Settings</b> 640 px, batch 16, 100 epochs, patience 20</li>
+      </ul>
+
+      <a href="images/p4s1_training.png"><img class="shot" src="images/p4s1_training.png" width="1430" height="462" alt="Left: validation mAP50 rising from 0.27 to 0.685, precision to 0.75 and recall to 0.70 over 67 epochs. Right: training and validation box loss falling."></a>
+      <p class="caption">Training stopped by hand at epoch 67. Every score was still rising slowly, but by then each 20 epochs added only about 0.02 mAP50.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>12,902</b><span>training images, one class: ball</span></div>
+        <div class="box tile hot"><b>0.685</b><span>mAP50 on 999 images it never trained on</span></div>
+        <div class="box tile"><b>75% / 70%</b><span>precision / recall</span></div>
+        <div class="box tile"><b>~2.6 min</b><span>per epoch on an RTX 2070</span></div>
+      </div>
+
+      <h2 class="section">The data</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">2 datasets</div><p class="what">padel-ball + detection-balls</p><p class="why">Public Roboflow sets in YOLO format. <code>prepare_ball_dataset.py</code> merges them and maps every class to 0 = ball.</p></div>
+        <div class="box switch"><div class="code-big">Split</div><p class="what">12,902 / 999 / 724</p><p class="why">Training, validation and test images. The validation score is the one in the chart.</p></div>
+        <div class="box switch"><div class="code-big">Tiny balls</div><p class="what">5–8 px at 640</p><p class="why">At 640 the training balls are the same size as our ball when the video runs at 1280, so the model learns the size it will see.</p></div>
+      </div>
+      <a href="images/p4s1_batch.jpg"><img class="shot" src="images/p4s1_batch.jpg" width="1280" height="1280" alt="A grid of 16 training images with the ball boxes drawn, some stitched four together by the mosaic augmentation."></a>
+      <p class="caption">One training batch, as the trainer sees it: 16 pictures, several stitched four together (mosaic), ball boxes labelled 0.</p>
+
+      <h2 class="section">Two settings that matter</h2>
+      <div class="walk">
+        <pre><code>model = YOLO(<span class="s">"models/yolo11n.pt"</span>)
+model.train(data=DATA, epochs=100, patience=20, imgsz=640, batch=16,
+            device=0, workers=4, project=<span class="s">"runs/ball"</span>, name=<span class="s">"yolo11n"</span>,
+            hsv_h=0.0,
+            close_mosaic=10)</code></pre>
+        <div class="note"><b>model.train()</b>Start from the pretrained yolo11n, so it only has to learn the ball. <code>hsv_h=0.0</code>: never shift the colour, because the yellow of the ball is one of the best clues. <code>close_mosaic=10</code>: the last 10 epochs see normal pictures, not four stitched together.</div>
+
+        <pre><code><span class="k">if</span> __name__ == <span class="s">"__main__"</span>:
+    ...
+    shutil.copy(model.trainer.best, OUTPUT_MODEL)</code></pre>
+        <div class="note"><b>Windows</b>Training with several loader workers must start inside this block. Ask the trainer where it saved <code>best.pt</code>: newer Ultralytics versions put the run under <code>runs/detect/</code>.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python tools\prepare_ball_dataset.py
+venv\Scripts\python phase_4\01_train_ball_model.py</code></pre>
+      <p class="caption">Run it in a terminal you can see: every epoch prints its losses and scores. Stopped early? Continue from the last epoch with <code>YOLO("runs/detect/runs/ball/yolo11n/weights/last.pt").train(resume=True)</code>.</p>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Good scores on dataset pictures. Does it find our ball?</p>
+          <p class="fix">Next we run the new model on the video, live.</p>
+        </div>
+        <figure>
+          <img src="images/p4s1_training.png" width="1430" height="462" alt="Training curves.">
+          <figcaption>Trained. Now the real test.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p4-2-ball-yolo.html">
+        <div><small>Next step</small><b>Our ball model</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

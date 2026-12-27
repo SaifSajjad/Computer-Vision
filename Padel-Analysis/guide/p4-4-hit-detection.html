@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hit detection – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p4-4-hit-detection.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-4.html">Phase 4</a><span class="sep">›</span>Step 4</p>
+
+      <p class="eyebrow">Phase 4 · Step 4 of 7</p>
+      <h1>Hit detection</h1>
+      <p class="lead">Count every racket hit and who made it. The picture alone is not enough: right at the hit, the ball is hidden or blurred. But every racket hit makes a sharp crack. The sound says <em>when</em>; the ball and the players at that moment say <em>who</em>; and teams take turns, which settles the close calls.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_4/04_hit_detection.py</li>
+        <li><b>Helpers</b> utils/sounds.py, utils/hits.py, utils/ball_kinks.py</li>
+        <li><b>New</b> SoundListener, HitFinder, BallKinks</li>
+        <li><b>Install</b> pip install av (reads the sound)</li>
+      </ul>
+
+      <div class="cards2">
+        <div class="box pic-card">
+          <span class="when">Just after a hit</span>
+          <img src="images/p4s4_hits.jpg" width="1280" height="720" alt="The ball and its trail drawn in red for a moment just after a near player's hit. Each player's hit count is written under their box, and a panel lists hits per player.">
+          <div class="result">Ball turns <b>red</b> for a moment; the count goes up</div>
+          <span class="verdict ok">Hit</span>
+        </div>
+        <div class="box pic-card">
+          <span class="when">An overhead at the net</span>
+          <img src="images/p4s4_hits_2.jpg" width="1280" height="720" alt="Another hit, the ball red after the near player's overhead.">
+          <div class="result">Counted for the nearest player</div>
+          <span class="verdict ok">Hit</span>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>19 / 20</b><span>hits right, right player, on a rally checked by eye</span></div>
+        <div class="box tile"><b>295 + 408</b><span>"sure" and "maybe" racket sounds in the video</span></div>
+        <div class="box tile"><b>348</b><span>hits counted in the 15 minutes</span></div>
+        <div class="box tile"><b>0.65 ms</b><span>per frame to listen, live</span></div>
+      </div>
+
+      <h2 class="section">What a racket sounds like</h2>
+      <p class="hint">The very high pitches (above 6 kHz), 1 ms at a time. A racket is a crack: up by 25 dB or more, gone within a few milliseconds. Glass rattles on; a bounce is soft.</p>
+      <a href="images/p4s4_sound.png"><img class="shot" src="images/p4s4_sound.png" width="1500" height="600" alt="Four sound pictures. Racket hit: a sharp line from 0 to 15 kHz that fades within 5 ms, rising 55 dB. Far racket hit: the same shape, rising 48 dB. Ball on the glass: loud at every pitch and staying loud. Bounce on the floor: a short weak line rising only 22 dB."></a>
+      <p class="caption">Top: pitch (up) over time. Bottom: loudness above 6 kHz compared with just before. The green line is the "sure" rise of 25 dB.</p>
+
+      <h2 class="section">The rules</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Sure</div><p class="what">Rise ≥ 25 dB, drop ≥ 15 dB, ≤ 5 ms wide</p><p class="why">A clear crack. The nearest player hit it (the ball within 1 player height of their box). With the ball hidden it still counts, as "ball hidden".</p></div>
+        <div class="box switch"><div class="code-big">Maybe</div><p class="what">Rise ≥ 12 dB, ≤ 9 ms wide</p><p class="why">A softer or far hit. Only counts if the ball is right at a player (0.35 heights) and it is that team's turn.</p></div>
+        <div class="box switch"><div class="code-big">Not a hit</div><p class="what">Too soon, or no ball</p><p class="why">A click within 0.3 s of the last hit (the ball has not reached anyone yet), or with no ball seen for half a second (a clap after the point).</p></div>
+      </div>
+      <p class="caption">Distances are in player heights, not pixels: a far player looks small, so their reach in pixels is small too.</p>
+
+      <h2 class="section">What we tried first</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Idea</th><th>Result</th><th>Kept?</th></tr></thead>
+          <tbody>
+            <tr><td>Ball changes direction near a player</td><td>14 of 30 turns credited, several of them bounces; most hits missed (ball hidden at the hit)</td><td>No</td></tr>
+            <tr><td>Sharp kink in the ball path, sorted into player / floor / glass</td><td>Floor and glass often confused from the flat picture</td><td>No</td></tr>
+            <tr><td>Any click + ball at a player + team turns</td><td>20 hits, alternating; glass clicks sometimes counted</td><td>Improved</td></tr>
+            <tr><td>Racket sound (sure / maybe) + ball at a player + team turns</td><td>19 of 20 right on the checked rally; loud glass and claps rejected</td><td><b>Yes</b></td></tr>
+            <tr><td>"2 of 3 clues" with the path as a vote</td><td>Worse: a kink at a player without a crack is nearly always the bounce just before the hit</td><td>Backup only</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The ball path is still used when a video has no usable sound: after 30 s of play without a single racket crack, a sudden change of direction at a player (on that team's turn) counts as a hit.</p>
+
+      <h2 class="section">Live, like on a stream</h2>
+      <div class="walk">
+        <pre><code>hits.listen(frame_number)   <span class="c"># every frame, as soon as it is read</span>
+...
+<span class="k">def</span> listen(self, frame_number):
+    until = int((frame_number + 1) / self.fps * SAMPLE_RATE)
+    <span class="k">while</span> self.first + len(self.sound) &lt; until:
+        ...   <span class="c"># read the next bit of sound</span>
+    <span class="k">if</span> ready - self.checked &gt;= CHUNK * SAMPLE_RATE:
+        self.check(self.on_grid(ready))</code></pre>
+        <div class="note"><b>SoundListener</b>Reads the sound only up to the newest frame and checks it in 0.2 s pieces. The display already waits 0.8 s for the ball path, so the sound of every frame is always in time. Every piece starts on the same grid of measurements, so a click gets the same time whichever piece finds it: 295 of 295 sure cracks match the whole-file analysis.</div>
+
+        <pre><code><span class="k">if</span> sound == <span class="s">"sure"</span>:
+    gap, number = close[0]
+    <span class="k">return</span> {<span class="s">"player"</span>: number <span class="k">if</span> gap &lt;= SURE_REACH <span class="k">else None</span>, ...}
+<span class="k">for</span> gap, number <span class="k">in</span> close:
+    <span class="k">if</span> gap &lt;= REACH <span class="k">and</span> TEAM_OF[number] != self.last_team:
+        <span class="k">return</span> {<span class="s">"player"</span>: number, ...}</code></pre>
+        <div class="note"><b>HitFinder</b>A sure crack goes to the nearest player. A softer one needs the ball right at a player of the team whose turn it is.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_4\04_hit_detection.py</code></pre>
+      <p class="caption">Set <code>USE_SOUND = False</code> at the top to pretend the video has no sound and see the ball-path backup.</p>
+
+      <div class="notice">
+        <div class="box good"><b class="big">Sound</b><div class="title">The best clue for when</div><span>The crack is there even when the ball is hidden behind the player.</span></div>
+        <div class="box warn"><b class="big">Names</b><div class="title">Only as good as Phase 2</div><span>If a box has the wrong name, its hits go to the wrong name too.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">Hits are counted, but we do not know when a rally starts or ends.</p>
+          <p class="fix">Next: the serve starts a rally; a few seconds with no hit and no ball end it. No camera cuts needed, so it works on a live stream.</p>
+        </div>
+        <figure>
+          <img src="images/p4s4_hits.jpg" width="1280" height="720" alt="Hits counted per player.">
+          <figcaption>Hits, but no rallies yet.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p4-5-rally-start-end.html">
+        <div><small>Next step</small><b>Rally start and end</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

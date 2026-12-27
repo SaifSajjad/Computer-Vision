@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our ball model – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p4-2-ball-yolo.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-4.html">Phase 4</a><span class="sep">›</span>Step 2</p>
+
+      <p class="eyebrow">Phase 4 · Step 2 of 7</p>
+      <h1>Our ball model</h1>
+      <p class="lead">Run the model from step 1 on the video. It was trained at 640, but our ball is so small that the video has to run at 1280, so the ball keeps its real size of about 7 pixels.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_4/02_ball_yolo.py</li>
+        <li><b>Model</b> models/ball_yolo11n.pt</li>
+        <li><b>Settings</b> imgsz 1280, conf 0.25</li>
+      </ul>
+
+      <a href="images/p4s2_ball_yolo.jpg"><img class="shot" src="images/p4s2_ball_yolo.jpg" width="1280" height="720" alt="A rally. A yellow box with the score 0.59 around the ball near the far player on the right, and a short yellow trail."></a>
+      <p class="caption">The ball near the far right player, found with a score of 0.59. Only the most confident detection is the ball; any others are drawn in grey.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>~62%</b><span>of rally frames with the ball found</span></div>
+        <div class="box tile"><b>~12 ms</b><span>per frame: live, next to the people model</span></div>
+        <div class="box tile"><b>1280</b><span>image size on the video</span></div>
+        <div class="box tile"><b>1</b><span>ball kept per frame, the most confident</span></div>
+      </div>
+
+      <h2 class="section">The code</h2>
+      <div class="walk">
+        <pre><code>result = model(frame, conf=0.25, imgsz=1280, device=0, verbose=<span class="k">False</span>)[0]
+<span class="k">if</span> len(result.boxes) &gt; 0:
+    best = result.boxes[int(result.boxes.conf.argmax())]</code></pre>
+        <div class="note"><b>One ball</b>There is only one ball in play, so keep the detection the model is most sure about. Balls lying by the glass and mistakes are the others.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_4\02_ball_yolo.py</code></pre>
+
+      <div class="notice">
+        <div class="box good"><b class="big">Fast</b><div class="title">Live with room to spare</div><span>Ball and people models together still run at the speed of the video.</span></div>
+        <div class="box warn"><b class="big">Gaps</b><div class="title">Missed when it matters</div><span>The ball is lost behind players, against the white lines, and as a blur after hard hits: about one frame in three during a rally.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Next problem</span>
+          <p class="headline">The trail breaks every few frames, and a ball by the glass can pull it off track.</p>
+          <p class="fix">Next we follow one ball with a Kalman filter: it predicts where the ball should be, fills short gaps, and ignores detections that do not fit.</p>
+        </div>
+        <figure>
+          <img src="images/p4s2_ball_yolo.jpg" width="1280" height="720" alt="Our model finding the ball.">
+          <figcaption>Found in about 6 frames of 10.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p4-3-ball-path.html">
+        <div><small>Next step</small><b>Ball path</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

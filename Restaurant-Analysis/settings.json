@@ -1,0 +1,11 @@
+{
+    "video": "Restaurant_Fast_2x.mp4",
+    "jpeg_quality": 90,
+    "confidence": 0.2,
+    "pose_confidence": 0.3,
+    "occupy_seconds": 1.0,
+    "free_seconds": 1.0,
+    "up_seconds": 2.0,
+    "down_seconds": 10.0,
+    "seats_per_table": 4
+}

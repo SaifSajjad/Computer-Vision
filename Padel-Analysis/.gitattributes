@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.bat text eol=crlf
+*.jpg binary
+*.png binary
+docs/original_results/full_match_stats.json -text whitespace=cr-at-eol

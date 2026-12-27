@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="setup.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Setup</p>
+
+      <p class="eyebrow">Before you start</p>
+      <h1>Setup</h1>
+      <p class="lead">One script installs everything the course needs into its own folder. Run it once.</p>
+      <ul class="chips">
+        <li><b>Windows</b> setup.bat</li>
+        <li><b>Linux and macOS</b> setup.sh</li>
+        <li><b>Installs</b> requirements.txt</li>
+        <li><b>Into</b> the venv folder</li>
+      </ul>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>1</b><span>script to run</span></div>
+        <div class="box tile"><b>5</b><span>packages in requirements.txt</span></div>
+        <div class="box tile"><b>1</b><span>folder the packages go into: venv</span></div>
+        <div class="box tile"><b>2.6 GB</b><span>extra download if you have an NVIDIA GPU</span></div>
+      </div>
+
+      <h2 class="section">Pick your system</h2>
+      <p class="hint">Both scripts do the same thing. Run the one for your computer from inside the course folder.</p>
+      <div class="cards2">
+        <div class="box switch">
+          <div class="code-big">Windows</div>
+          <p class="what">Double-click setup.bat</p>
+          <p class="why">Or in a terminal opened in the course folder:</p>
+          <pre><code>setup.bat</code></pre>
+          <p class="why">If Python is missing, it installs Python 3.12 for you.</p>
+        </div>
+        <div class="box switch">
+          <div class="code-big">Linux · macOS</div>
+          <p class="what">Run setup.sh in a terminal</p>
+          <p class="why">Open a terminal in the course folder and type:</p>
+          <pre><code>bash setup.sh</code></pre>
+          <p class="why">If Python is missing, it tells you the command to install it.</p>
+        </div>
+      </div>
+
+      <h2 class="section">What the script does</h2>
+      <p class="hint">Five steps, in this order. It is safe to run again: it skips what is already done.</p>
+      <div class="box dia">
+        <svg viewBox="0 0 760 118" role="img" aria-label="The five steps of setup: find Python, make the virtual environment, look for an NVIDIA GPU, install the packages from requirements.txt, and check that everything can be imported.">
+          <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip" d="M0,0 L10,5 L0,10z"/></marker></defs>
+          <rect class="ask" x="16" y="34" width="132" height="66" rx="10"/><text class="q" x="82.0" y="64" text-anchor="middle">Find Python</text><text x="82.0" y="82" text-anchor="middle">is it installed?</text><circle class="num" cx="16" cy="34" r="13"/><text class="numtext" x="16" y="39" text-anchor="middle">1</text><rect class="ask" x="166" y="34" width="132" height="66" rx="10"/><text class="q" x="232.0" y="64" text-anchor="middle">Make venv</text><text x="232.0" y="82" text-anchor="middle">a private folder</text><circle class="num" cx="166" cy="34" r="13"/><text class="numtext" x="166" y="39" text-anchor="middle">2</text><rect class="ask" x="316" y="34" width="132" height="66" rx="10"/><text class="q" x="382.0" y="64" text-anchor="middle">Look for a GPU</text><text x="382.0" y="82" text-anchor="middle">NVIDIA only</text><circle class="num" cx="316" cy="34" r="13"/><text class="numtext" x="316" y="39" text-anchor="middle">3</text><rect class="ask" x="466" y="34" width="132" height="66" rx="10"/><text class="q" x="532.0" y="64" text-anchor="middle">Install</text><text x="532.0" y="82" text-anchor="middle">requirements.txt</text><circle class="num" cx="466" cy="34" r="13"/><text class="numtext" x="466" y="39" text-anchor="middle">4</text><rect class="stand" x="616" y="34" width="132" height="66" rx="10"/><text class="q" x="682.0" y="64" text-anchor="middle">Check</text><text x="682.0" y="82" text-anchor="middle">import everything</text><circle class="num" cx="616" cy="34" r="13"/><text class="numtext" x="616" y="39" text-anchor="middle">5</text><g class="flowline"><line x1="148" y1="67" x2="158" y2="67" marker-end="url(#ah)"/><line x1="298" y1="67" x2="308" y2="67" marker-end="url(#ah)"/><line x1="448" y1="67" x2="458" y2="67" marker-end="url(#ah)"/><line x1="598" y1="67" x2="608" y2="67" marker-end="url(#ah)"/></g>
+        </svg>
+      </div>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">venv</div><p class="what">A private copy of Python</p><p class="why">Everything is installed into the <code>venv</code> folder inside the course folder. Delete that folder and it is all gone again.</p></div>
+        <div class="box switch"><div class="code-big">GPU</div><p class="what">Faster, if you have one</p><p class="why">With an NVIDIA graphics card the script installs the GPU build of PyTorch. Without one, everything still works, more slowly.</p></div>
+        <div class="box switch"><div class="code-big">Check</div><p class="what">The last lines it prints</p><p class="why">The versions it installed and <code>GPU available: True</code> or <code>False</code>. Then “Setup complete.”</p></div>
+      </div>
+
+      <h2 class="section">What gets installed</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Package</th><th>What it is for</th><th>First used in</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">ultralytics</td><td>YOLO: finds people and body points. Brings PyTorch with it.</td><td>Phase 1</td></tr>
+            <tr><td class="mono">opencv-python</td><td>Reads the video, draws on it, shows the window</td><td>Phase 1</td></tr>
+            <tr><td class="mono">lap</td><td>A helper Ultralytics needs if you try its tracking</td><td>Not used by the lessons</td></tr>
+            <tr><td class="mono">fastapi</td><td>The web server: ties addresses to Python functions</td><td>Phase 3</td></tr>
+            <tr><td class="mono">uvicorn</td><td>Runs the FastAPI server</td><td>Phase 3</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">Run your first script</h2>
+      <p class="hint">Always from the course folder, and always with the Python inside <code>venv</code>.</p>
+      <div class="cards2">
+        <div class="box switch">
+          <div class="code-big">Windows</div>
+          <pre><code>venv\Scripts\python phase_1\01_yolo_basics.py</code></pre>
+        </div>
+        <div class="box switch">
+          <div class="code-big">Linux · macOS</div>
+          <pre><code>venv/bin/python phase_1/01_yolo_basics.py</code></pre>
+        </div>
+      </div>
+      <p class="caption">A window opens with the restaurant video and boxes on it. Press Q to close it. The “Run it” boxes in this guide show the Windows form; on Linux and macOS use <code>venv/bin/python</code> and forward slashes.</p>
+
+      <h2 class="section">What is in the course folder</h2>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Folder or file</th><th>What it holds</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">videos</td><td>The restaurant recording: the short demo clip and the full one</td></tr>
+            <tr><td class="mono">models</td><td>The YOLO model files the scripts load</td></tr>
+            <tr><td class="mono">phase_1, phase_2, phase_3</td><td>The lesson scripts, one per step</td></tr>
+            <tr><td class="mono">utils</td><td>Helper files shared by the steps, and the two tools for marking tables</td></tr>
+            <tr><td class="mono">tables.json, table_tops.json</td><td>Where the tables are in the video</td></tr>
+            <tr><td class="mono">guide</td><td>This guide</td></tr>
+            <tr><td class="mono">venv</td><td>Made by setup. Python and the packages.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2 class="section">If something goes wrong</h2>
+      <div class="notice">
+        <div class="box warn"><b class="big">Python not found</b><div class="title">Linux and macOS</div><span>Install it, then run setup.sh again. macOS: <code>brew install python</code>. Ubuntu: <code>sudo apt install python3 python3-venv python3-pip</code>.</span></div>
+        <div class="box warn"><b class="big">GPU available: False</b><div class="title">Not an error</div><span>No NVIDIA graphics card was found, which includes every Mac. The scripts run on the processor instead, and the video plays more slowly.</span></div>
+        <div class="box warn"><b class="big">It stopped half way</b><div class="title">Run it again</div><span>Usually the internet dropped or the disk is full. The script continues from where it got to.</span></div>
+        <div class="box warn"><b class="big">No window opens</b><div class="title">Linux without a desktop</div><span>Phases 1 and 2 show the video in a window, so they need a screen. Phase 3 runs in a browser and does not.</span></div>
+      </div>
+
+      <a class="box next" href="p1-1-yolo-basics.html">
+        <div><small>Next: Phase 1</small><b>YOLO basics</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

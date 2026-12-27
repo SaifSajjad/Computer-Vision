@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appearance fingerprint – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p2-5-appearance-fingerprint.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-2.html">Phase 2</a><span class="sep">›</span>Step 5</p>
+
+      <p class="eyebrow">Phase 2 · Step 5 of 5</p>
+      <h1>Appearance fingerprint</h1>
+      <p class="lead">Every player learns what they look like and which half of their end they play on. After a cut both clues vote on the two names inside each team, so P1 stays the same person all match.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_2/05_appearance_fingerprint.py</li>
+        <li><b>Helper</b> utils/teammates.py</li>
+        <li><b>New</b> body_colors(), own_side_x(), vote()</li>
+        <li><b>New</b> NamedPlayers</li>
+      </ul>
+
+      <a href="images/p2s5_zoom.jpg"><img class="shot" src="images/p2s5_zoom.jpg" width="536" height="636" alt="Three close-ups of Team A at the far end. Top, before the cut: P1 is the player in light blue, P2 the one in black. Middle, the first frames after the cut: grey boxes, and P1 is on the player in black. Bottom, after the check: P1 is on the player in light blue again."></a>
+      <p class="caption">Match 3, Team A. Top: before the cut. Middle: the first guess after it, by position, has the names the wrong way round (grey while checking). Bottom: the check puts P1 back on the light-blue player.</p>
+
+      <div class="tiles">
+        <div class="box tile hot"><b>65 / 65</b><span>checks after a cut with the right names</span></div>
+        <div class="box tile"><b>41 of 74</b><span>team checks where position alone had them swapped</span></div>
+        <div class="box tile"><b>0.8 s</b><span>typical wait before the names are settled</span></div>
+        <div class="box tile"><b>2</b><span>clues that vote: colours and court half</span></div>
+      </div>
+
+      <h2 class="section">Teammates look alike</h2>
+      <p class="hint">Both players of a team wear the same kit, so the difference is usually one small thing. For every team we found the one thing that tells the two apart by eye.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Match</th><th>Team</th><th>What tells the two apart</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Dark</td><td>White shorts against black shorts</td></tr>
+            <tr><td>1</td><td>White</td><td>Black shorts against white shorts and a cap</td></tr>
+            <tr><td>2</td><td>Dark</td><td>Red cap and yellow shoes</td></tr>
+            <tr><td>2</td><td>White</td><td>Curly hair (hard to see from behind)</td></tr>
+            <tr><td>3</td><td>Mixed</td><td>Light-blue shirt against black shirt</td></tr>
+            <tr><td>3</td><td>White</td><td>Red shoes</td></tr>
+            <tr><td>4</td><td>Navy</td><td>White cap</td></tr>
+            <tr><td>4</td><td>Black</td><td>Pink racket</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The head, the shorts and the shoes all matter, so no single body part works for every team.</p>
+
+      <h2 class="section">Which clue, measured</h2>
+      <p class="hint">For every point we marked which of the two players on each team was which, at the first frame both were in view. Then each clue had to name them, comparing with the earlier points of the same match.</p>
+      <div class="box table-wrap">
+        <table>
+          <thead><tr><th>Clue</th><th class="num">Right (of 66)</th></tr></thead>
+          <tbody>
+            <tr><td>Head colours</td><td class="num">52</td></tr>
+            <tr><td>Shirt colours</td><td class="num">54</td></tr>
+            <tr><td>Leg colours</td><td class="num">57</td></tr>
+            <tr><td>Shorts colours</td><td class="num">57</td></tr>
+            <tr><td>Shoe colours</td><td class="num">60</td></tr>
+            <tr><td>All five body parts together</td><td class="num">63</td></tr>
+            <tr><td>Court half: left or right of their own end</td><td class="num">64</td></tr>
+            <tr class="chosen"><td>Body colours and court half, voting</td><td class="num">64</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="caption">The two misses of the vote are both in match 2’s white team, the one team where even we could not tell the two players apart from behind. On every point we could mark with confidence, the vote is right.</p>
+
+      <div class="cards2">
+        <div class="box switch"><div class="code-big">Body colours</div><p class="what">A histogram for five parts</p><p class="why">Head, shirt, shorts, legs and shoes, each with the court blue removed. Whatever differs between the two (a cap, the shorts, the shoes) shows up in one of the parts.</p></div>
+        <div class="box switch"><div class="code-big">Court half</div><p class="what">Players keep to one half</p><p class="why">In padel one player plays the left of their end and the other the right. Seen from their own end, so it does not flip when the teams change ends. At the serve the server switches halves, which is why colour is needed too.</p></div>
+      </div>
+
+      <h2 class="section">How the vote works</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">1. Learn</div><p class="what">During play</p><p class="why">Add every player’s body colours and court half to their running totals.</p></div>
+        <div class="box switch"><div class="code-big">2. Check</div><p class="what">The first 10 frames after the ends are settled</p><p class="why">For each team, average what the two players look like and where they stand. Boxes stay grey.</p></div>
+        <div class="box switch"><div class="code-big">3. Vote</div><p class="what">Keep or swap the two names</p><p class="why">Each clue votes from −1 (swap) to +1 (keep), and how sure it is decides how far. The two votes are added.</p></div>
+      </div>
+
+      <h2 class="section">The code in four pieces</h2>
+      <div class="walk">
+        <pre><code>PARTS = {<span class="s">"head"</span>: (0.0, 0.16), <span class="s">"shirt"</span>: (0.18, 0.45),
+         <span class="s">"shorts"</span>: (0.45, 0.62), <span class="s">"legs"</span>: (0.62, 0.85),
+         <span class="s">"shoes"</span>: (0.85, 1.0)}
+
+<span class="k">for</span> part, (top, bottom) <span class="k">in</span> PARTS.items():
+    piece = frame[y1 + int(top * h): ...]
+    hist = cv2.calcHist([hsv], [0, 1, 2], not_court, ...)</code></pre>
+        <div class="note"><b>1. body_colors()</b>Cut the box into five bands from top to bottom and make a colour histogram of each, leaving out the court blue.</div>
+
+        <pre><code><span class="k">def</span> own_side_x(position):
+    x, y = position
+    <span class="k">return</span> x <span class="k">if</span> y &gt;= COURT_LENGTH / 2 <span class="k">else</span> COURT_WIDTH - x</code></pre>
+        <div class="note"><b>2. own_side_x()</b>Metres from the left wall as the player sees it. The far team faces the camera, so their left is the camera’s right.</div>
+
+        <pre><code><span class="k">def</span> vote(right, wrong):
+    share = (wrong - right) / (wrong + right)
+    <span class="k">return</span> max(-1.0, min(1.0, 3 * share))</code></pre>
+        <div class="note"><b>3. vote()</b><code>right</code> is how far the names are from fitting as they are, <code>wrong</code> how far if swapped. Clearly better one way gives a vote close to ±1.</div>
+
+        <pre><code>colors_say = vote(...)
+half_says = vote(...)
+<span class="k">return</span> colors_say + half_says &lt; 0</code></pre>
+        <div class="note"><b>4. _names_are_swapped()</b>Both clues vote; if the total is below zero the two names inside the team are swapped.</div>
+      </div>
+
+      <h2 class="section">Run it</h2>
+      <pre><code>venv\Scripts\python phase_2\05_appearance_fingerprint.py</code></pre>
+
+      <h2 class="section">What to notice</h2>
+      <div class="notice">
+        <div class="box good"><b class="big">4 names</b><div class="title">That stay with the people</div><span>Through cuts, replays and changes of ends, in all four matches.</span></div>
+        <div class="box warn"><b class="big">One video</b><div class="title">Measured on one tournament</div><span>All four matches are from the same court and broadcast. Kits that are identical down to the shoes would leave only the court half.</span></div>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">End of Phase 2</span>
+          <p class="headline">Every player has a name that holds for the whole match. Now we can measure them.</p>
+          <p class="fix">Phase 3 turns each player’s positions into stats: distance covered, speed, heatmaps, time at the net.</p>
+        </div>
+        <figure>
+          <img src="images/p2s5_after.jpg" width="1280" height="720" alt="The main camera with all four players named Team A P1, P2 and Team B P3, P4, and the mini map with the same names.">
+          <figcaption>Four named players, ready to measure.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="p3-1-distance-covered.html">
+        <div><small>Next phase</small><b>Phase 3: Distance covered</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

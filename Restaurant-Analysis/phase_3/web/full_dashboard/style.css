@@ -1,0 +1,304 @@
+/* The colours, fonts and sizes of the TablePulse design, written as plain CSS.
+   Every colour has a name here and is used by that name everywhere below. */
+:root {
+  --surface: #faf8ff;             /* page background */
+  --white: #ffffff;               /* cards */
+  --surface-low: #f2f3ff;         /* quiet buttons, number tiles */
+  --surface-mid: #eaedff;         /* quiet buttons when hovered */
+  --surface-high: #e2e7ff;        /* logo tile, empty video */
+  --text: #131b2e;
+  --text-soft: #554336;           /* labels */
+  --outline: #887364;             /* secondary text */
+  --line: rgba(219, 194, 176, .3);  /* borders */
+  --line-strong: rgba(219, 194, 176, .6);
+  --primary: #8d4b00;             /* brand colour, also "available" */
+  --primary-hover: #b15f00;
+  --primary-soft: rgba(141, 75, 0, .1);
+  --error: #ba1a1a;               /* "occupied" */
+  --error-soft: #ffdad6;
+  --error-text: #93000a;
+
+  --serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --sans: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+
+  --topbar: 46px;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--surface);
+  color: var(--text);
+  font: 400 14px/20px var(--sans);
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+[hidden] { display: none !important; }
+a { color: inherit; text-decoration: none; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+h1, h2 { margin: 0; font-family: var(--serif); letter-spacing: -.01em; }
+h1 { font-size: 24px; line-height: 32px; font-weight: 500; }
+h2 { font-size: 20px; line-height: 28px; font-weight: 600; display: inline; }
+
+/* ---------- small building blocks used everywhere ---------- */
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); min-width: 0; }
+.label { font: 600 10px/14px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-soft); }
+.label.plain { text-transform: none; letter-spacing: .06em; color: var(--outline); }
+.sub { font-size: 12px; line-height: 16px; color: var(--outline); }
+.strong { font-weight: 600; }
+.small { font-size: 12px; line-height: 16px; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--primary); }
+.dot.occupied { background: var(--error); }
+
+.chip-button, .text-button, .filters button {
+  border: 0; background: none; border-radius: 4px;
+  padding: 4px 10px;
+  font: 500 10px/14px var(--mono); letter-spacing: .06em; color: var(--text-soft);
+  transition: background .15s, color .15s;
+}
+.chip-button:hover, .text-button:hover, .filters button:hover { background: var(--surface-low); color: var(--text); }
+.chip-button.filled, .text-button.filled { background: var(--surface-low); color: var(--text); }
+.chip-button.filled:hover, .text-button.filled:hover { background: var(--surface-mid); }
+.text-button { padding: 6px 12px; font: 500 12px/16px var(--sans); letter-spacing: 0; }
+.primary-button {
+  border: 0; border-radius: 4px; padding: 8px 14px;
+  background: var(--primary); color: #fff;
+  font: 600 12px/16px var(--mono); letter-spacing: .04em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+}
+.primary-button:hover { background: var(--primary-hover); }
+.icon-button { border: 0; background: none; padding: 4px; color: var(--text-soft); display: grid; }
+.icon-button:hover { color: var(--text); }
+.icon-button svg { width: 18px; height: 18px; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  min-height: var(--topbar);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap;
+  padding: 0 32px;
+  background: rgba(255, 255, 255, .95); backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, .03);
+}
+.topbar-left { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 8px; }
+.logo { width: 28px; height: 28px; border-radius: 4px; background: var(--surface-high); color: var(--primary); display: grid; place-items: center; }
+.logo svg { width: 16px; height: 16px; }
+.brand-name { font: 600 18px/24px var(--serif); letter-spacing: -.01em; }
+.live-pill {
+  display: inline-flex; align-items: center; gap: 6px; margin-left: 4px;
+  padding: 2px 8px; border-radius: 12px;
+  background: var(--primary-soft); color: var(--primary);
+  font: 500 10px/14px var(--mono); letter-spacing: .06em;
+}
+.pulse-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; animation: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+.live-pill.offline { background: var(--error-soft); color: var(--error-text); }
+.live-pill.offline .pulse-dot { animation: none; }
+@keyframes pulse { 50% { opacity: .4; } }
+
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a { padding: 6px 12px; border-radius: 4px; font-size: 12px; line-height: 16px; color: var(--text-soft); transition: color .15s; }
+.nav a:hover { color: var(--text); }
+.nav a[aria-current="page"] { color: var(--primary); font-weight: 600; background: var(--surface-low); }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-soft); }
+.topbar-right svg { width: 18px; height: 18px; color: var(--outline); }
+
+/* ---------- page frame ---------- */
+.view { flex: 1; width: 100%; max-width: 1680px; margin: 0 auto; padding: 24px 32px; display: flex; flex-direction: column; gap: 24px; }
+.page-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+
+/* ---------- summary cards ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.kpi { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.kpi-value { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.number { font: 600 40px/48px var(--serif); letter-spacing: -.02em; }
+.number.accent { color: var(--primary); }
+.unit { font-size: 16px; line-height: 24px; color: var(--outline); }
+.delta { font-size: 12px; font-weight: 500; color: var(--primary); }
+.kpi .sub { margin-top: 4px; }
+
+/* ---------- camera + floor plan ---------- */
+/* Stacked by default. On a wide screen the block near the end of this file turns
+   the page into three columns: camera, floor plan, summary cards. */
+.floor-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: start; }
+
+.camera { overflow: hidden; display: flex; flex-direction: column; }
+.camera-head, .camera-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 12px 16px; }
+.camera-head { border-bottom: 1px solid var(--line); }
+.camera-foot { border-top: 1px solid var(--line); padding: 10px 16px; }
+
+.viewport { position: relative; aspect-ratio: 16 / 9; background: var(--surface-high); overflow: hidden; user-select: none; }
+.viewport img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.viewport:fullscreen { aspect-ratio: auto; background: #000; }
+.viewport.flash::after { content: ""; position: absolute; inset: 0; background: #fff; animation: flash .35s ease-out forwards; pointer-events: none; }
+@keyframes flash { from { opacity: .8; } to { opacity: 0; } }
+
+.tables-column { display: flex; flex-direction: column; gap: 8px; }
+.tables-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 0 4px; }
+
+/* ---------- floor plan: our own top view of the tables ---------- */
+.plan-legend { gap: 6px 14px; font-size: 12px; color: var(--outline); }
+.plan-legend .row { gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--free); background: var(--free-soft); }
+.swatch.occupied { border-color: var(--error); background: var(--error-soft); }
+.swatch.seat-key { width: 16px; height: 6px; border: 0; background: var(--error); }
+
+.plan {
+  --free: #1f9d55; --free-soft: #e3f6ea; --free-text: #14532d;
+  flex: 1; overflow: hidden;
+  aspect-ratio: 4 / 3;
+  /* An even grid: --columns tables per row, every table in the middle of its cell.
+     app.js picks --columns and measures --cell (the size of one cell) from the plan's shape. */
+  display: grid; grid-template-columns: repeat(var(--columns, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+  place-items: center; padding: 12px;
+  /* A faint tiled floor, drawn with two sets of thin lines. */
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.tables-head { --free: #1f9d55; --free-soft: #e3f6ea; }
+
+.plan-table {
+  --table: clamp(44px, calc(var(--cell, 120px) * .58), 110px);  /* width and height of the table top */
+  --ring: calc(var(--table) / 2 + var(--table) * .13);  /* how far the seats are from the middle */
+  position: relative; width: var(--table); height: var(--table);
+}
+.plan-table .top {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: 2px solid var(--free); border-radius: 8px;
+  background: var(--free-soft); color: var(--free-text);
+  font-size: 11px; line-height: 14px;
+  transition: background .3s, border-color .3s, color .3s;
+}
+.plan-table.round .top { border-radius: 50%; }
+.plan-table.occupied .top { border-color: var(--error); background: var(--error-soft); color: var(--error-text); }
+.plan-table b { font: 700 14px/16px var(--mono); }
+.plan-table .time { font: 500 10px/12px var(--mono); }
+
+/* One seat. It starts in the middle of the table and is pushed out to the ring by the
+   rotate + translate that app.js gives it. */
+.seat {
+  position: absolute; left: 50%; top: 50%;
+  width: calc(var(--table) * .32); height: calc(var(--table) * .11);
+  margin: calc(var(--table) * -.055) 0 0 calc(var(--table) * -.16);
+  border-radius: 3px;
+  background: var(--surface-mid); border: 1px solid var(--line-strong);
+  transition: background .3s, border-color .3s;
+}
+.seat.taken { background: var(--error); border-color: var(--error); }
+
+.pill { padding: 2px 8px; border-radius: 12px; font: 600 10px/14px var(--mono); letter-spacing: .06em; white-space: nowrap; }
+.pill.occupied { background: var(--error-soft); color: var(--error-text); }
+.pill.ready { background: var(--primary-soft); color: var(--primary); }
+.empty-note { padding: 24px 16px; text-align: center; color: var(--outline); font-size: 12px; }
+
+.event-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 16px; }
+
+/* ---------- analytics ---------- */
+.chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.chart { position: relative; padding: 12px 16px 8px; }
+.chart svg { display: block; width: 100%; height: 180px; overflow: visible; }
+.chart .gridline { stroke: rgba(219, 194, 176, .35); stroke-width: 1; }
+.chart .baseline { stroke: rgba(136, 115, 100, .5); stroke-width: 1; }
+.chart .tick { fill: var(--outline); font: 10px var(--mono); }
+.chart .line { fill: none; stroke: var(--primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .area { fill: var(--primary); opacity: .1; }
+.chart .end-dot, .chart .hover-dot { fill: var(--primary); stroke: var(--white); stroke-width: 2; }
+.chart .end-label { fill: var(--text); font: 600 12px var(--mono); }
+.chart .crosshair { stroke: rgba(136, 115, 100, .5); stroke-width: 1; }
+.chart .empty { fill: var(--outline); font-size: 12px; }
+.tooltip { position: absolute; top: 8px; pointer-events: none; padding: 4px 8px; border-radius: 4px; background: var(--text); color: #fff; font-size: 12px; line-height: 16px; white-space: nowrap; }
+
+.log-wrap { overflow-x: auto; max-height: 360px; overflow-y: auto; }
+.log { width: 100%; border-collapse: collapse; }
+.log th { position: sticky; top: 0; background: var(--white); text-align: left; padding: 10px 16px; font: 600 10px/14px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-soft); }
+.log td { padding: 10px 16px; border-top: 1px solid var(--line); white-space: nowrap; }
+.log .num { text-align: right; font-variant-numeric: tabular-nums; }
+.log .when { font: 12px var(--mono); color: var(--outline); }
+
+/* ---------- settings ---------- */
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+fieldset.card { margin: 0; padding: 8px 16px 16px; }
+legend { padding: 0 6px; }
+.field { display: flex; flex-direction: column; gap: 6px; padding: 12px 0; }
+.field + .field { border-top: 1px solid var(--line); }
+.with-unit { display: inline-flex; align-items: center; gap: 8px; }
+.with-unit i { font-style: normal; font-size: 12px; color: var(--outline); }
+input[type="number"], select { height: 36px; padding: 0 10px; background: var(--white); border: 1px solid var(--line-strong); border-radius: 4px; }
+input[type="number"] { width: 100px; font-family: var(--mono); font-size: 13px; }
+select { width: 100%; max-width: 360px; }
+input:invalid { border-color: var(--error); }
+.form-actions { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; }
+#settings-message.error { color: var(--error-text); }
+
+/* ---------- footer ---------- */
+.footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 4px 16px; flex-wrap: wrap;
+  padding: 8px 32px; margin-top: auto;  /* stays at the bottom of the window on short pages */
+  background: var(--surface-low); border-top: 1px solid var(--line);
+  font: 600 10px/14px var(--mono); letter-spacing: .06em; color: var(--outline);
+}
+#address { color: var(--text); }
+
+/* ---------- wide screens: two columns that fit the window ---------- */
+/* Left: the camera. Right: the summary cards on top and the floor plan under them.
+   The event strip runs underneath both.
+   --chrome is the height of everything except the video picture: the top bar, the camera card's
+   header and footer, and the spacing. The video gets the rest of the window height, and the camera
+   column is made exactly wide enough for a 16:9 picture of that height (but never more than 56%
+   of the page, so the right column keeps its room). */
+@media (min-width: 1100px) {
+  #view-floor {
+    --chrome: 180px;  /* top bar 46 + padding 24 + camera header 45 + camera footer 41 + padding 24 */
+    flex: none;  /* only as tall as its content, so the right column ends level with the camera card */
+    display: grid; align-content: start; align-items: stretch;
+    grid-template-columns: min(calc((100vh - var(--chrome)) * 16 / 9), 56%) minmax(0, 1fr);
+    grid-template-rows: auto minmax(200px, 1fr) auto;
+    grid-template-areas: "camera kpis" "camera plan" "strip strip";
+  }
+  .floor-grid { display: contents; }  /* its two children are placed on the page's own grid */
+  .camera { grid-area: camera; align-self: start; }
+  .event-strip { grid-area: strip; }
+
+  /* Summary cards: two per row, so the four of them make a compact 2 x 2 block
+     and most of the column is left for the floor plan. */
+  .kpis { grid-area: kpis; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  #view-floor .kpi { padding: 6px 14px; gap: 0; }
+  #view-floor .kpi-value { margin-top: 0; }
+  #view-floor .number { font-size: 30px; line-height: 36px; }
+  #view-floor .kpi .sub { margin-top: 0; }
+
+  /* The floor plan takes the height that is left next to the camera card. */
+  .tables-column { grid-area: plan; height: 0; min-height: 100%; }
+  .plan { aspect-ratio: auto; min-height: 0; }
+}
+/* Short windows (a laptop at 100% zoom): tighten the spacing so the video stays as large as possible. */
+@media (min-width: 1100px) and (max-height: 800px) {
+  #view-floor { --chrome: 164px; padding-top: 16px; padding-bottom: 16px; gap: 16px; }
+}
+
+/* ---------- smaller screens ---------- */
+@media (max-width: 1023px) {
+  .chart-grid, .settings-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .topbar, .footer { padding-left: 16px; padding-right: 16px; }
+  .topbar { padding-top: 10px; padding-bottom: 6px; }
+  .view { padding: 16px; gap: 16px; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .number { font-size: 28px; line-height: 36px; }
+  .topbar-right { display: none; }
+}
+
+/* ---------- History page: the buttons that choose how far back the graphs look ---------- */
+.ranges { display: flex; gap: 4px; }
+.ranges button { border: 0; background: none; border-radius: 4px; padding: 4px 10px; font: 500 12px/16px var(--mono); letter-spacing: .04em; color: var(--outline); cursor: pointer; }
+.ranges button:hover { background: var(--surface-low); color: var(--text); }
+.ranges button.active { background: var(--surface-low); color: var(--text); font-weight: 600; }

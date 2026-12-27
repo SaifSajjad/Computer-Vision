@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1: Python basics – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="phase-1.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Phase 1</p>
+
+      <p class="eyebrow">Phase 1 · 4 steps</p>
+      <h1>Python basics</h1>
+      <p class="lead">Four short scripts that take you from a raw video to a live count of people against seats.</p>
+      <ul class="chips">
+        <li><b>Video</b> Cctv Resturant Demo.mp4</li>
+        <li><b>Model</b> yolo11l.pt</li>
+        <li><b>Folder</b> phase_1</li>
+      </ul>
+
+      <div class="step-cards">
+        <a class="box step-card" href="p1-1-yolo-basics.html">
+          <img src="images/p1s1_detections.jpg" width="1280" height="720" alt="A frame covered in labelled boxes for people, chairs, tables and plants.">
+          <div class="body">
+            <div class="n">Step 1</div>
+            <div class="t">YOLO basics</div>
+            <dl><dt>You add</dt><dd>YOLO on every frame of the video</dd><dt>You get</dt><dd>42 labelled boxes on one frame</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p1-2-people-detection.html">
+          <img src="images/p1s2_people.jpg" width="1280" height="720" alt="The same frame with only five green boxes, one around each person.">
+          <div class="body">
+            <div class="n">Step 2</div>
+            <div class="t">People detection</div>
+            <dl><dt>You add</dt><dd>A people-only filter and your own boxes</dd><dt>You get</dt><dd>5 boxes, all of them people</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p1-3-people-counting.html">
+          <img src="images/p1s3_count.jpg" width="1280" height="720" alt="The frame with five boxes and a panel reading People: 5.">
+          <div class="body">
+            <div class="n">Step 3</div>
+            <div class="t">People counting</div>
+            <dl><dt>You add</dt><dd>One line that counts the boxes</dd><dt>You get</dt><dd>A live number on the video</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p1-4-capacity-readout.html">
+          <img src="images/p1s4_capacity.jpg" width="1280" height="720" alt="The frame with a panel reading 5 / 24 seats, 21% full, and a green bar.">
+          <div class="body">
+            <div class="n">Step 4</div>
+            <div class="t">Capacity readout</div>
+            <dl><dt>You add</dt><dd>The number of seats and a fill bar</dd><dt>You get</dt><dd>"5 / 24 seats, 21% full"</dd></dl>
+          </div>
+        </a>
+      </div>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">Where Phase 1 ends</span>
+          <p class="headline">It counts everyone in the room, not guests at tables.</p>
+          <p class="fix">Phase 2 fixes that: remove doubled boxes, mark where the tables are, and ignore people who are standing.</p>
+        </div>
+        <figure>
+          <img src="images/p1s4_problem.jpg" width="1000" height="400" alt="The panel reads 5 / 24 seats, 21% full, while all five people in the picture are standing: three staff and a couple walking in.">
+          <figcaption>"5 seats" taken, and nobody is sitting.</figcaption>
+        </figure>
+      </div>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

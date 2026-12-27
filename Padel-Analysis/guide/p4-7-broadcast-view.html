@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broadcast view – Padel Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="p4-7-broadcast-view.html">
+<div style="padding:12px;background:#fff3cd;color:#332b00">
+<strong>Archived course guide.</strong> Examples, screenshots and performance claims below are inherited
+teaching material, not independently reproduced results for this submission.
+See <a href="../README.md">README</a> and <a href="../docs/VALIDATION.md">validation</a>
+for current commands, thresholds and verified behavior.</div>
+
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span><a href="phase-4.html">Phase 4</a><span class="sep">›</span>Step 7</p>
+
+      <p class="eyebrow">Phase 4 · Step 7 of 7</p>
+      <h1>Broadcast view</h1>
+      <p class="lead">The same numbers, presented like TV graphics: a header bar, a coloured panel per team, a card per player with their own heatmap and a defending-to-attacking slider, the video in the middle and the match statistics under it. And a recorder that turns it into a demo video with sound.</p>
+      <ul class="chips">
+        <li><b>Script</b> phase_4/07_broadcast_view.py</li>
+        <li><b>Helper</b> utils/broadcast.py</li>
+        <li><b>Demo</b> tools/record_demo.py</li>
+        <li><b>Out</b> results/demo_broadcast.mp4</li>
+      </ul>
+
+      <a href="images/p4s7_broadcast.jpg"><img class="shot" src="images/p4s7_broadcast.jpg" width="1920" height="1080" alt="The broadcast view. Header: LIVE ANALYSIS, rally number and play time, engine fps. Left: Team A panel in orange with a ring gauge of attacking time and team numbers, then cards for P1 and P2 with total hits, current and max speed, a heatmap and a defending-attacking slider. Right: the same for Team B in blue. Centre: the video and the match statistics with hit and attacking-time bars."></a>
+      <p class="caption">Team blocks in the team colour, player cards in dark blue: team stats and individual stats are told apart at a glance.</p>
+
+      <div class="tiles">
+        <div class="box tile"><b>2</b><span>team panels, 4 player cards</span></div>
+        <div class="box tile hot"><b>1</b><span>slider per player: where they stand right now</span></div>
+        <div class="box tile"><b>~21 fps</b><span>on a long rally; the parts that never change are drawn once</span></div>
+        <div class="box tile"><b>2.6 min</b><span>demo video with the original sound</span></div>
+      </div>
+
+      <h2 class="section">The player card</h2>
+      <div class="cards3">
+        <div class="box switch"><div class="code-big">Hits and speed</div><p class="what">Total hits, current and max speed</p><p class="why">Speed in km/h for the screen; the stats underneath stay in metres per second.</p></div>
+        <div class="box switch"><div class="code-big">Heatmap</div><p class="what">The player's own half</p><p class="why">Net at the top, redrawn once a second.</p></div>
+        <div class="box switch"><div class="code-big">Slider</div><p class="what">Back glass → net</p><p class="why">The white marker is where the player stands now. The bar is coloured by the Phase 3 regions (back, ideal, too close), with the share of time in each underneath.</p></div>
+      </div>
+      <p class="caption">Only numbers we measure are shown. No ball speed, no errors, and players are P1–P4, because we do not know their names.</p>
+
+      <h2 class="section">Fast enough</h2>
+      <div class="walk">
+        <pre><code><span class="k">if</span> template[<span class="s">"colors"</span>] != team_colors:
+    template[<span class="s">"image"</span>] = draw_template(team_colors)   <span class="c"># panels, cards, labels: once</span>
+canvas = template[<span class="s">"image"</span>].copy()
+...   <span class="c"># then only the numbers, the video, the heatmaps and the markers</span></code></pre>
+        <div class="note"><b>A template</b>Rounded panels, cards, labels and the slider bars never change. Drawn once; each frame copies them and adds what changes.</div>
+      </div>
+
+      <h2 class="section">Stats that keep adding up</h2>
+      <p class="hint">Hits, max speed, distance, heatmaps and the rally totals add up over the whole video. Only the current rally's shots and the speed right now start again.</p>
+
+      <h2 class="section">Run it, and make a demo</h2>
+      <pre><code>venv\Scripts\python phase_4\07_broadcast_view.py
+venv\Scripts\python tools\record_demo.py preview
+venv\Scripts\python tools\record_demo.py</code></pre>
+      <p class="caption"><code>record_demo.py</code> keeps only the main-camera frames of six long points from all four matches (no replays, no cuts) and adds the original sound of exactly those frames: 1920 × 1080, 25 fps, H.264 and AAC. <code>preview</code> plays it in a window first, without sound and without saving. The whole video is still processed from the start, so the names and stats are right.</p>
+
+      <div class="problem">
+        <div>
+          <span class="kicker">End of the course</span>
+          <p class="headline">From a TV broadcast to live player and ball stats on one screen.</p>
+          <p class="fix">Ideas for later: player names, winners and errors once the ball can be followed at the end of a point, and a full broadcast to test serve detection.</p>
+        </div>
+        <figure>
+          <img src="images/p4s7_broadcast.jpg" width="1920" height="1080" alt="The broadcast view.">
+          <figcaption>The finished screen.</figcaption>
+        </figure>
+      </div>
+
+      <a class="box next" href="index.html">
+        <div><small>Back to</small><b>Course map</b></div>
+        <span class="go" aria-hidden="true">→</span>
+      </a>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>

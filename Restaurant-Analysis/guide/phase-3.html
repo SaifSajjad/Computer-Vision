@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 3: Browser dashboard – Restaurant Analysis with YOLO</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-page="phase-3.html">
+
+<div class="layout">
+
+  <!-- The side menu. guide.js fills it in, so the list of steps is written in one place only. -->
+  <nav class="contents" id="contents" aria-label="Contents"></nav>
+
+  <main class="guide">
+    <!-- Only shown while the side menu is hidden. -->
+    <button type="button" class="menu-button" id="show-menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      Menu
+    </button>
+
+    <article>
+      <p class="crumbs"><a href="index.html">Course map</a><span class="sep">›</span>Phase 3</p>
+
+      <p class="eyebrow">Phase 3 · 4 steps</p>
+      <h1>Browser dashboard</h1>
+      <p class="lead">The same Python, now behind a web page that any phone or laptop on the Wi-Fi can open.</p>
+
+      <ul class="chips">
+        <li><b>Folder</b> phase_3</li>
+        <li><b>Server</b> FastAPI + uvicorn</li>
+        <li><b>Phase 2 as one function</b> utils/pipeline.py</li>
+      </ul>
+
+      <div class="step-cards">
+        <a class="box step-card" href="p3-1-video-in-browser.html">
+          <img src="images/p3s1_page.jpg" width="1280" height="720" alt="A web page with the restaurant video in the middle. Free tables are green and the occupied one is red.">
+          <div class="body">
+            <div class="n">Step 1</div>
+            <div class="t">Video in browser</div>
+            <dl><dt>You add</dt><dd>A small web server</dd><dt>You get</dt><dd>The video in a browser tab</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-2-live-numbers.html">
+          <img src="images/p3s2_page.jpg" width="1280" height="720" alt="The video on the left, four number cards and a drawn floor plan on the right.">
+          <div class="body">
+            <div class="n">Step 2</div>
+            <div class="t">Live numbers</div>
+            <dl><dt>You add</dt><dd>The numbers, sent next to the video</dd><dt>You get</dt><dd>Stat cards and a live floor plan</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-3-database.html">
+          <img src="images/p3s3_history.jpg" width="1280" height="720" alt="A History page with two graphs, a table of visits per table and a list of recent visits.">
+          <div class="body">
+            <div class="n">Step 3</div>
+            <div class="t">Database</div>
+            <dl><dt>You add</dt><dd>A database file</dd><dt>You get</dt><dd>A History page that survives a restart</dd></dl>
+          </div>
+        </a>
+        <a class="box step-card" href="p3-4-full-dashboard.html">
+          <img src="images/p3s4_floor.jpg" width="1280" height="720" alt="The finished dashboard with four pages in the top bar: Live Floor, Analytics, History and Settings.">
+          <div class="body">
+            <div class="n">Step 4 · The final result</div>
+            <div class="t">Full dashboard</div>
+            <dl><dt>You add</dt><dd>A Settings page, an activity log and a snapshot button</dd><dt>You get</dt><dd>Everything from the course in one app</dd></dl>
+          </div>
+        </a>
+      </div>
+
+      <div class="notice">
+        <div class="box good"><b class="big">Any device</b><div class="title">Open it on the same Wi-Fi</div><span>A phone, a tablet or a second laptop. Nothing to install on them.</span></div>
+        <div class="box good"><b class="big">Saved</b><div class="title">Every visit is kept</div><span>Table, guests and time seated go into one file, <code>restaurant.db</code>.</span></div>
+      </div>
+    </article>
+  </main>
+</div>
+
+<!-- The pop-up that shows a picture big. It is filled in when a picture is clicked. -->
+<dialog class="zoom" id="zoom" aria-label="Picture, enlarged">
+  <button type="button" class="zoom-close" id="zoom-close" aria-label="Close">×</button>
+  <img id="zoom-image" src="" alt="">
+  <p id="zoom-caption"></p>
+</dialog>
+
+<script src="guide.js"></script>
+</body>
+</html>
